@@ -2,17 +2,20 @@
 // `PROVIDER_CHAIN` defines the smart-fallback order (primary → fallback).
 
 import { peachifyProvider } from "./peachify";
+import { vidapiProvider } from "./vidapi";
 import { vidfastProvider } from "./vidfast";
 import { movies111Provider } from "./111movies";
 import type { MediaType, PlayerSettings, Provider } from "./types";
 
 export * from "./types";
 export { peachifyProvider } from "./peachify";
+export { vidapiProvider } from "./vidapi";
 export { vidfastProvider } from "./vidfast";
 export { movies111Provider } from "./111movies";
 
 export const PROVIDERS: Provider[] = [
   peachifyProvider,
+  vidapiProvider,
   vidfastProvider,
   movies111Provider,
 ];

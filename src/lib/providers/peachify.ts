@@ -57,6 +57,14 @@ export const peachifyProvider: Provider = {
   supportsIMDb: true,
   supportsPostMessage: true,
   origin: PEACHIFY_ORIGIN,
+  appearance: {
+    color: "#8b5cf6",
+    emoji: "🟣",
+    tagline: "Recommended",
+    speed: "Instant",
+    status: "online",
+    features: ["4K", "Subtitles", "Resume", "Auto-next", "Multi-server"],
+  },
   movieUrl: (id, imdbId, opts) =>
     `${PEACHIFY_BASE}/embed/movie/${idSegment(id, imdbId)}${buildQuery(opts)}`,
   tvUrl: (id, season, episode, imdbId, opts) =>

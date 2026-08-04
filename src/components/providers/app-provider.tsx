@@ -35,6 +35,7 @@ export interface ProgressItem extends SavedItem {
   episode?: number;
   time?: number; // current position in seconds (for resume)
   duration?: number; // total runtime in seconds
+  provider?: string; // which provider was last used
 }
 
 export interface Toast {
@@ -57,6 +58,7 @@ export interface ProgressPayload {
   progress?: number;
   time?: number;
   duration?: number;
+  provider?: string;
 }
 
 interface AppContextValue {
@@ -161,6 +163,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       progress: c.progress,
       season: c.season,
       episode: c.episode,
+      provider: c.provider,
+      time: c.time,
     }));
     write(KEYS.peachify, mirrored);
   }, [continueWatching, hydrated]);
@@ -240,6 +244,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           progress: item.progress ?? existing?.progress ?? 15,
           time: existing?.time,
           duration: existing?.duration,
+          provider: existing?.provider,
           addedAt: Date.now(),
         };
         const without = prev.filter((c) => c.id !== item.id);
@@ -278,6 +283,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         progress,
         time: payload.time ?? base?.time,
         duration: payload.duration ?? base?.duration,
+        provider: payload.provider ?? base?.provider,
         addedAt: Date.now(),
       };
       const without = prev.filter((c) => c.id !== payload.id);

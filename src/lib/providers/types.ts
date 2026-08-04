@@ -16,6 +16,12 @@ export interface PlayerSettings {
   server: string;
   /** Custom accent color (hex, no #) forwarded to the player. */
   accent: string;
+  /** Whether new streams start playing automatically. */
+  autoplay: boolean;
+  /** Whether the next TV episode plays automatically. */
+  autoNext: boolean;
+  /** Whether to remember & resume the watch position. */
+  rememberPlayback: boolean;
 }
 
 export const DEFAULT_PLAYER_SETTINGS: PlayerSettings = {
@@ -24,7 +30,26 @@ export const DEFAULT_PLAYER_SETTINGS: PlayerSettings = {
   quality: "auto",
   server: "auto",
   accent: "E50914",
+  autoplay: true,
+  autoNext: true,
+  rememberPlayback: true,
 };
+
+/** Display metadata for the provider selector & badges. */
+export interface ProviderAppearance {
+  /** Brand color (hex) used for the badge dot / accents. */
+  color: string;
+  /** Emoji glyph shown in the selector. */
+  emoji: string;
+  /** Short marketing tagline, e.g. "Recommended". */
+  tagline: string;
+  /** Perceived speed label. */
+  speed: string;
+  /** Availability label. */
+  status: "online" | "beta" | "stable";
+  /** Highlighted feature list. */
+  features: string[];
+}
 
 /** Options translated into provider query parameters. */
 export interface ProviderOptions {
@@ -58,6 +83,8 @@ export interface Provider {
   supportsPostMessage: boolean;
   /** Embed origin, used to whitelist postMessage senders. */
   origin: string;
+  /** UI metadata for the provider selector. */
+  appearance: ProviderAppearance;
   /** Generate a movie embed URL. */
   movieUrl: (
     id: string | number,
