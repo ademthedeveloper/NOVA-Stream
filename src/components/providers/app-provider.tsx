@@ -10,6 +10,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import {
+  DEFAULT_PLAYER_SETTINGS,
+  DEFAULT_PROVIDER_ID,
+  type PlayerSettings,
+} from "@/lib/providers";
 
 /* ------------------------------- Types ------------------------------- */
 
@@ -28,12 +33,30 @@ export interface ProgressItem extends SavedItem {
   progress: number; // 0-100
   season?: number;
   episode?: number;
+  time?: number; // current position in seconds (for resume)
+  duration?: number; // total runtime in seconds
 }
 
 export interface Toast {
   id: number;
   message: string;
   type: "success" | "info" | "error";
+}
+
+/** Payload emitted by the Peachify player via postMessage, normalised. */
+export interface ProgressPayload {
+  id: number;
+  type: "movie" | "tv";
+  title: string;
+  poster_path: string | null;
+  backdrop_path: string | null;
+  vote_average: number;
+  release_date?: string;
+  season?: number;
+  episode?: number;
+  progress?: number;
+  time?: number;
+  duration?: number;
 }
 
 interface AppContextValue {
@@ -43,14 +66,20 @@ interface AppContextValue {
   continueWatching: ProgressItem[];
   toasts: Toast[];
   commandOpen: boolean;
+  playerSettings: PlayerSettings;
+  preferredProvider: string;
   setCommandOpen: (v: boolean) => void;
   isInWatchlist: (id: number) => boolean;
   isFavorite: (id: number) => boolean;
   toggleWatchlist: (item: Omit<SavedItem, "addedAt">) => void;
   toggleFavorite: (item: Omit<SavedItem, "addedAt">) => void;
   addContinueWatching: (item: Omit<ProgressItem, "addedAt" | "progress"> & { progress?: number }) => void;
+  reportProgress: (payload: ProgressPayload) => void;
+  getResume: (id: number, season?: number, episode?: number) => number;
   removeWatchlist: (id: number) => void;
   clearContinueWatching: () => void;
+  setPlayerSettings: (patch: Partial<PlayerSettings>) => void;
+  setPreferredProvider: (id: string) => void;
   pushToast: (message: string, type?: Toast["type"]) => void;
   dismissToast: (id: number) => void;
 }
@@ -58,9 +87,12 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 const KEYS = {
-  watchlist: "arena.watchlist",
-  favorites: "arena.favorites",
-  continue: "arena.continue",
+  watchlist: "nova.watchlist",
+  favorites: "nova.favorites",
+  continue: "nova.continue",
+  peachify: "peachifyProgress",
+  settings: "nova.playerSettings",
+  provider: "nova.preferredProvider",
 };
 
 function read<T>(key: string, fallback: T): T {
@@ -90,6 +122,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [continueWatching, setContinueWatching] = useState<ProgressItem[]>([]);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [playerSettings, setPlayerSettingsState] = useState<PlayerSettings>(
+    DEFAULT_PLAYER_SETTINGS
+  );
+  const [preferredProvider, setPreferredProviderState] = useState<string>(
+    DEFAULT_PROVIDER_ID
+  );
   const toastId = useRef(0);
 
   // Hydrate from localStorage once on mount.
@@ -97,10 +135,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setWatchlist(read(KEYS.watchlist, []));
     setFavorites(read(KEYS.favorites, []));
     setContinueWatching(read(KEYS.continue, []));
+    setPlayerSettingsState(read(KEYS.settings, DEFAULT_PLAYER_SETTINGS));
+    setPreferredProviderState(read(KEYS.provider, DEFAULT_PROVIDER_ID));
     setHydrated(true);
   }, []);
 
-  // Persist whenever collections change (after hydration).
+  // Persist collections (after hydration).
   useEffect(() => {
     if (hydrated) write(KEYS.watchlist, watchlist);
   }, [watchlist, hydrated]);
@@ -109,6 +149,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [favorites, hydrated]);
   useEffect(() => {
     if (hydrated) write(KEYS.continue, continueWatching);
+  }, [continueWatching, hydrated]);
+  // Mirror continue watching into the spec's `peachifyProgress` storage shape.
+  useEffect(() => {
+    if (!hydrated) return;
+    const mirrored = continueWatching.map((c) => ({
+      id: c.id,
+      type: c.type,
+      title: c.title,
+      poster_path: c.poster_path,
+      progress: c.progress,
+      season: c.season,
+      episode: c.episode,
+    }));
+    write(KEYS.peachify, mirrored);
   }, [continueWatching, hydrated]);
 
   const pushToast = useCallback((message: string, type: Toast["type"] = "success") => {
@@ -167,13 +221,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  // Upsert into Continue Watching, merging with any existing entry so that
+  // progress / resume position survive navigation between episodes.
   const addContinueWatching = useCallback(
     (item: Omit<ProgressItem, "addedAt" | "progress"> & { progress?: number }) => {
       setContinueWatching((prev) => {
-        const { progress, ...rest } = item;
+        const existing = prev.find((c) => c.id === item.id);
         const next: ProgressItem = {
-          ...rest,
-          progress: progress ?? 15,
+          id: item.id,
+          type: item.type,
+          title: item.title,
+          poster_path: item.poster_path,
+          backdrop_path: item.backdrop_path,
+          vote_average: item.vote_average,
+          release_date: item.release_date,
+          season: item.season ?? existing?.season,
+          episode: item.episode ?? existing?.episode,
+          progress: item.progress ?? existing?.progress ?? 15,
+          time: existing?.time,
+          duration: existing?.duration,
           addedAt: Date.now(),
         };
         const without = prev.filter((c) => c.id !== item.id);
@@ -183,10 +249,79 @@ export function AppProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  // Live progress reporting (driven by the Peachify postMessage listener).
+  const reportProgress = useCallback((payload: ProgressPayload) => {
+    setContinueWatching((prev) => {
+      const existing = prev.find(
+        (c) =>
+          c.id === payload.id &&
+          (payload.season == null ||
+            (c.season === payload.season && c.episode === payload.episode))
+      );
+      const any = prev.find((c) => c.id === payload.id);
+      const base = existing ?? any;
+      const progress =
+        payload.progress ??
+        (base?.duration && payload.time
+          ? Math.min(99, Math.round((payload.time / base.duration) * 100))
+          : base?.progress ?? 15);
+      const next: ProgressItem = {
+        id: payload.id,
+        type: payload.type,
+        title: payload.title,
+        poster_path: payload.poster_path,
+        backdrop_path: payload.backdrop_path,
+        vote_average: payload.vote_average,
+        release_date: payload.release_date,
+        season: payload.season ?? base?.season,
+        episode: payload.episode ?? base?.episode,
+        progress,
+        time: payload.time ?? base?.time,
+        duration: payload.duration ?? base?.duration,
+        addedAt: Date.now(),
+      };
+      const without = prev.filter((c) => c.id !== payload.id);
+      return [next, ...without].slice(0, 20);
+    });
+  }, []);
+
+  // Resolve a resume position (seconds) for a title / specific episode.
+  const getResume = useCallback(
+    (id: number, season?: number, episode?: number) => {
+      const item = continueWatching.find(
+        (c) =>
+          c.id === id &&
+          (season == null || (c.season === season && c.episode === episode))
+      );
+      return item?.time ?? 0;
+    },
+    [continueWatching]
+  );
+
   const clearContinueWatching = useCallback(() => {
     setContinueWatching([]);
     pushToast("Continue watching cleared", "info");
   }, [pushToast]);
+
+  const setPlayerSettings = useCallback((patch: Partial<PlayerSettings>) => {
+    setPlayerSettingsState((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const setPreferredProvider = useCallback(
+    (id: string) => {
+      setPreferredProviderState(id);
+      pushToast(`Source set to ${id === "peachify" ? "Peachify" : id === "vidfast" ? "VidFast" : "111Movies"}`, "info");
+    },
+    [pushToast]
+  );
+
+  // Persist settings + provider choice.
+  useEffect(() => {
+    if (hydrated) write(KEYS.settings, playerSettings);
+  }, [playerSettings, hydrated]);
+  useEffect(() => {
+    if (hydrated) write(KEYS.provider, preferredProvider);
+  }, [preferredProvider, hydrated]);
 
   const value = useMemo<AppContextValue>(
     () => ({
@@ -196,14 +331,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
       continueWatching,
       toasts,
       commandOpen,
+      playerSettings,
+      preferredProvider,
       setCommandOpen,
       isInWatchlist,
       isFavorite,
       toggleWatchlist,
       toggleFavorite,
       addContinueWatching,
+      reportProgress,
+      getResume,
       removeWatchlist,
       clearContinueWatching,
+      setPlayerSettings,
+      setPreferredProvider,
       pushToast,
       dismissToast,
     }),
@@ -214,13 +355,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       continueWatching,
       toasts,
       commandOpen,
+      playerSettings,
+      preferredProvider,
       isInWatchlist,
       isFavorite,
       toggleWatchlist,
       toggleFavorite,
       addContinueWatching,
+      reportProgress,
+      getResume,
       removeWatchlist,
       clearContinueWatching,
+      setPlayerSettings,
+      setPreferredProvider,
       pushToast,
       dismissToast,
     ]

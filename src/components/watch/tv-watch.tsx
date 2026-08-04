@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Info, Play, CheckCircle2 } from "lucide-react";
 import type { Episode, Media } from "@/lib/types";
 import { useApp } from "@/components/providers/app-provider";
-import { Player } from "./player";
+import { StreamingPlayer } from "@/components/player/streaming-player";
 import { MediaRow } from "@/components/media/media-row";
 import { Container } from "@/components/layout/container";
 import { SmartImage } from "@/components/ui/smart-image";
@@ -85,9 +85,18 @@ export function TVWatch({
         </Link>
       </div>
 
-      <Player
-        src={`https://vidfast.vc/tv/${tv.id}/${seasonNumber}/${episodeNumber}?autoPlay=true`}
-        title={`${tv.name} S${seasonNumber} E${episodeNumber}`}
+      <StreamingPlayer
+        type="tv"
+        mediaId={tv.id}
+        imdbId={tv.imdb_id}
+        title={`${tv.name ?? "Untitled"} S${seasonNumber} E${episodeNumber}`}
+        season={seasonNumber}
+        episode={episodeNumber}
+        posterPath={tv.poster_path}
+        backdropPath={tv.backdrop_path}
+        voteAverage={tv.vote_average}
+        releaseDate={tv.first_air_date}
+        onEnded={onNext}
       />
 
       {/* Episode controls */}

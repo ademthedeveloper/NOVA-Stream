@@ -6,7 +6,7 @@ import { ChevronLeft, Info, ArrowLeft } from "lucide-react";
 import type { Media } from "@/lib/types";
 import { formatRuntime, formatRating, getYear } from "@/lib/utils";
 import { useApp } from "@/components/providers/app-provider";
-import { Player } from "./player";
+import { StreamingPlayer } from "@/components/player/streaming-player";
 import { MediaRow } from "@/components/media/media-row";
 import { Container } from "@/components/layout/container";
 
@@ -49,9 +49,15 @@ export function MovieWatch({ movie, recommendations }: MovieWatchProps) {
         </Link>
       </div>
 
-      <Player
-        src={`https://vidfast.vc/movie/${movie.id}?autoPlay=true`}
-        title={movie.title ?? "Movie player"}
+      <StreamingPlayer
+        type="movie"
+        mediaId={movie.id}
+        imdbId={movie.imdb_id}
+        title={movie.title ?? "Untitled"}
+        posterPath={movie.poster_path}
+        backdropPath={movie.backdrop_path}
+        voteAverage={movie.vote_average}
+        releaseDate={movie.release_date}
       />
 
       {/* Info */}
