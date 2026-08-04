@@ -1,13 +1,12 @@
-import { db } from "@/db";
-import { sql } from "drizzle-orm";
-
+// Lightweight health check.
+// This streaming app is fully localStorage-backed, so there is no database
+// dependency to verify here — we just confirm the server is alive.
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  try {
-    await db.execute(sql`select 1`);
-    return Response.json({ ok: true });
-  } catch {
-    return Response.json({ ok: false }, { status: 500 });
-  }
+  return Response.json({
+    ok: true,
+    service: "nova-stream",
+    time: new Date().toISOString(),
+  });
 }

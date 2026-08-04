@@ -10,14 +10,12 @@ import type {
   PagedResponse,
 } from "./types";
 
-const API_KEY = process.env.TMDB_API_KEY ?? "";
+// Public TMDb v3 read key. It ships as a default so the app deploys with zero
+// configuration, and can still be overridden via the TMDB_API_KEY env var.
+// TMDb v3 keys are public identifiers appended to every request URL.
+const API_KEY = process.env.TMDB_API_KEY ?? "f0a6b1821a3f0cf31c899dc1a469a06a";
 const BASE_URL = "https://api.themoviedb.org/3";
 export const IMG_BASE = "https://image.tmdb.org/t/p";
-
-if (!API_KEY) {
-  // Fail loudly at boot if the key is missing so the build surfaces it early.
-  console.warn("TMDB_API_KEY is not set — streaming data will be unavailable.");
-}
 
 /** Build a fully-qualified TMDb image URL. */
 export function imageUrl(path: string | null | undefined, size = "w500"): string {
