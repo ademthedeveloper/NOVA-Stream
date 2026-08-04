@@ -1,10 +1,10 @@
 // Multi-provider streaming engine — shared types & contracts.
-// The player is never hard-coded to a single source; every provider implements
-// this interface so the UI can swap them freely.
+// Every provider exposes the same interface so the player can treat them
+// interchangeably and fall back gracefully.
 
 export type MediaType = "movie" | "tv";
 
-/** Persisted player preferences (language, subtitles, quality, server). */
+/** Persisted player preferences (language, subtitles, quality, etc.). */
 export interface PlayerSettings {
   /** Preferred audio / dub language. */
   dub: string;
@@ -41,7 +41,7 @@ export interface ProviderAppearance {
   color: string;
   /** Emoji glyph shown in the selector. */
   emoji: string;
-  /** Short marketing tagline, e.g. "Recommended". */
+  /** Short marketing tagline, e.g. "Default · Ad-free". */
   tagline: string;
   /** Perceived speed label. */
   speed: string;
@@ -68,35 +68,45 @@ export interface ProviderOptions {
   hideControls?: boolean;
 }
 
+/**
+ * The universal provider contract. Implementations live in
+ * vidcore.ts, peachify.ts, vidapi.ts, vidfast.ts and 111movies.ts.
+ */
 export interface Provider {
-  /** Stable id, e.g. "peachify". */
   id: string;
-  /** Human label, e.g. "Peachify". */
   name: string;
-  /** Fallback priority — 1 is primary. */
   priority: number;
-  /** Media types this provider can serve. */
-  supports: MediaType[];
-  /** Whether IMDb IDs (tt…) are accepted in addition to TMDb IDs. */
+
+  // Capability flags — drive the UI, smart selection & resume logic.
+  supportsMovie: boolean;
+  supportsTV: boolean;
+  supportsTMDB: boolean;
   supportsIMDb: boolean;
-  /** Whether the provider emits window.postMessage events. */
-  supportsPostMessage: boolean;
+  supportsResume: boolean;
+  supportsSubtitles: boolean;
+  supportsAudioTracks: boolean;
+  supportsQualitySelection: boolean;
+  supportsProgressEvents: boolean;
+
   /** Embed origin, used to whitelist postMessage senders. */
   origin: string;
   /** UI metadata for the provider selector. */
   appearance: ProviderAppearance;
+
   /** Generate a movie embed URL. */
-  movieUrl: (
+  getMovieUrl(
     id: string | number,
     imdbId: string | null,
     opts?: ProviderOptions
-  ) => string;
+  ): string;
   /** Generate a TV embed URL. */
-  tvUrl: (
+  getTvUrl(
     id: string | number,
     season: number,
     episode: number,
     imdbId: string | null,
     opts?: ProviderOptions
-  ) => string;
+  ): string;
+  /** Best-effort reachability probe (used for the status indicator). */
+  healthCheck(): Promise<boolean>;
 }

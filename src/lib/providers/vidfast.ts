@@ -1,15 +1,24 @@
-// VidFast — TERTIARY (lightweight backup) provider. TMDb IDs only.
+// VidFast — QUATERNARY (lightweight backup) provider. TMDb IDs only.
 
 import type { Provider } from "./types";
+import { probeOrigin } from "./probe";
+
+const BASE = "https://vidfast.vc";
 
 export const vidfastProvider: Provider = {
   id: "vidfast",
   name: "VidFast",
-  priority: 3,
-  supports: ["movie", "tv"],
+  priority: 4,
+  supportsMovie: true,
+  supportsTV: true,
+  supportsTMDB: true,
   supportsIMDb: false,
-  supportsPostMessage: false,
-  origin: "https://vidfast.vc",
+  supportsResume: false,
+  supportsSubtitles: false,
+  supportsAudioTracks: false,
+  supportsQualitySelection: false,
+  supportsProgressEvents: false,
+  origin: BASE,
   appearance: {
     color: "#6b7280",
     emoji: "⚫",
@@ -18,7 +27,8 @@ export const vidfastProvider: Provider = {
     status: "stable",
     features: ["Lite", "Autoplay", "Backup"],
   },
-  movieUrl: (id) => `https://vidfast.vc/movie/${id}?autoPlay=true`,
-  tvUrl: (id, season, episode) =>
-    `https://vidfast.vc/tv/${id}/${season}/${episode}?autoPlay=true`,
+  getMovieUrl: (id) => `${BASE}/movie/${id}?autoPlay=true`,
+  getTvUrl: (id, season, episode) =>
+    `${BASE}/tv/${id}/${season}/${episode}?autoPlay=true`,
+  healthCheck: async () => probeOrigin(BASE),
 };

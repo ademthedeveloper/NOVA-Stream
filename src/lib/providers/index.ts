@@ -1,6 +1,8 @@
 // Provider registry & universal URL builder.
-// `PROVIDER_CHAIN` defines the smart-fallback order (primary → fallback).
+// `PROVIDER_CHAIN` defines the smart-fallback order (priority ascending):
+// VidCore → Peachify → VidAPI → VidFast → 111Movies.
 
+import { vidcoreProvider } from "./vidcore";
 import { peachifyProvider } from "./peachify";
 import { vidapiProvider } from "./vidapi";
 import { vidfastProvider } from "./vidfast";
@@ -8,12 +10,15 @@ import { movies111Provider } from "./111movies";
 import type { MediaType, PlayerSettings, Provider } from "./types";
 
 export * from "./types";
+export { probeOrigin } from "./probe";
+export { vidcoreProvider } from "./vidcore";
 export { peachifyProvider } from "./peachify";
 export { vidapiProvider } from "./vidapi";
 export { vidfastProvider } from "./vidfast";
 export { movies111Provider } from "./111movies";
 
 export const PROVIDERS: Provider[] = [
+  vidcoreProvider,
   peachifyProvider,
   vidapiProvider,
   vidfastProvider,
@@ -29,10 +34,10 @@ export const PROVIDER_CHAIN: Provider[] = [...PROVIDERS].sort(
   (a, b) => a.priority - b.priority
 );
 
-export const DEFAULT_PROVIDER_ID = "peachify";
+export const DEFAULT_PROVIDER_ID = "vidcore";
 
 export function getProvider(id: string | null | undefined): Provider {
-  return (id && PROVIDERS_BY_ID[id]) || peachifyProvider;
+  return (id && PROVIDERS_BY_ID[id]) || vidcoreProvider;
 }
 
 /** Next provider in the fallback chain, or null if `id` is last. */
@@ -61,11 +66,11 @@ export function buildEmbedUrl(
     quality: settings.quality,
     server: settings.server,
     accent: settings.accent,
-    startAt,
+    startAt: provider.supportsResume ? startAt : undefined,
     autoNext,
-    autoPlay: true,
+    autoPlay: settings.autoplay !== false,
   };
   return type === "movie"
-    ? provider.movieUrl(mediaId, imdbId, opts)
-    : provider.tvUrl(mediaId, season ?? 1, episode ?? 1, imdbId, opts);
+    ? provider.getMovieUrl(mediaId, imdbId, opts)
+    : provider.getTvUrl(mediaId, season ?? 1, episode ?? 1, imdbId, opts);
 }

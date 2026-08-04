@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, Info } from "lucide-react";
+import { ChevronLeft, Info, Clapperboard } from "lucide-react";
 import type { Media } from "@/lib/types";
-import { formatRuntime, formatRating, getYear } from "@/lib/utils";
+import { formatRuntime, formatRating, getYear, pickTrailer } from "@/lib/utils";
 import { useApp } from "@/components/providers/app-provider";
-import { CinematicPlayer } from "@/components/player/cinematic-player";
+import { Player } from "@/components/player/player";
 import { MediaRow } from "@/components/media/media-row";
 import { ContinueWatching } from "@/components/media/continue-watching";
-import { SmartImage } from "@/components/ui/smart-image";
-import { imageUrl } from "@/lib/tmdb";
+import { CastRow } from "@/components/media/cast-row";
+import { TrailerModal } from "@/components/media/trailer-modal";
 
 interface MovieWatchProps {
   movie: Media;
@@ -37,44 +37,38 @@ export function MovieWatch({ movie, recommendations, similar, trending }: MovieW
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [movie.id]);
 
-  return (
-    <div className="relative min-h-screen pb-16">
-      {/* Cinematic backdrop behind the page */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[130vh] overflow-hidden">
-        {movie.backdrop_path && (
-          <SmartImage
-            src={imageUrl(movie.backdrop_path, "original")}
-            alt=""
-            sizes="100vw"
-            className="h-full w-full scale-110 blur-3xl"
-          />
-        )}
-        <div className="absolute inset-0 bg-background/70" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/90 to-background" />
-      </div>
+  const [trailerOpen, setTrailerOpen] = useState(false);
+  const trailerKey = pickTrailer(movie.videos);
+  const cast = movie.credits?.cast ?? [];
 
+  return (
+    <div className="min-h-screen pb-16">
       <div className="mx-auto max-w-[1400px] px-4 pt-24 sm:px-6 lg:px-10">
         <div className="mb-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-white">
             <ChevronLeft className="h-4 w-4" /> Back
           </Link>
-          <Link href={`/movie/${movie.id}`} className="flex items-center gap-1.5 rounded-full border border-line bg-card/50 px-4 py-1.5 text-sm font-medium text-muted transition-colors hover:text-white">
-            <Info className="h-4 w-4" /> Details
-          </Link>
+          <div className="flex items-center gap-2">
+            {trailerKey && (
+              <button
+                type="button"
+                onClick={() => setTrailerOpen(true)}
+                className="flex items-center gap-1.5 rounded-full border border-line bg-card/50 px-4 py-1.5 text-sm font-medium text-muted transition-colors hover:text-white"
+              >
+                <Clapperboard className="h-4 w-4" /> Trailer
+              </button>
+            )}
+            <Link href={`/movie/${movie.id}`} className="flex items-center gap-1.5 rounded-full border border-line bg-card/50 px-4 py-1.5 text-sm font-medium text-muted transition-colors hover:text-white">
+              <Info className="h-4 w-4" /> Details
+            </Link>
+          </div>
         </div>
 
-        <CinematicPlayer
+        <Player
           type="movie"
           mediaId={movie.id}
           imdbId={movie.imdb_id}
           title={movie.title ?? "Untitled"}
-          year={getYear(movie.release_date)}
-          genres={movie.genres?.map((g) => g.name)}
-          runtime={formatRuntime(movie.runtime)}
-          rating={movie.vote_average}
-          posterPath={movie.poster_path}
-          backdropPath={movie.backdrop_path}
-          releaseDate={movie.release_date}
         />
 
         {/* Info */}
@@ -104,6 +98,16 @@ export function MovieWatch({ movie, recommendations, similar, trending }: MovieW
           </div>
         </div>
 
+        {/* Cast */}
+        {cast.length > 0 && (
+          <div className="mt-12">
+            <h2 className="mb-4 flex items-center gap-3 text-lg font-bold tracking-tight sm:text-xl">
+              <span className="h-5 w-1 rounded-full bg-accent" /> Top Cast
+            </h2>
+            <CastRow cast={cast} />
+          </div>
+        )}
+
         {/* Recommendations */}
         <div className="mt-12 space-y-10">
           <ContinueWatching />
@@ -112,6 +116,8 @@ export function MovieWatch({ movie, recommendations, similar, trending }: MovieW
           {trending.length > 0 && <MediaRow title="Trending Now" items={trending} />}
         </div>
       </div>
+
+      <TrailerModal trailerKey={trailerKey} title={movie.title ?? "Trailer"} open={trailerOpen} onClose={() => setTrailerOpen(false)} />
     </div>
   );
 }

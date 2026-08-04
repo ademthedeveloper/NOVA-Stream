@@ -6,9 +6,10 @@ import Link from "next/link";
 import { ChevronLeft, Info, Play, CheckCircle2, Calendar, Clock, ChevronRight } from "lucide-react";
 import type { Episode, Media } from "@/lib/types";
 import { useApp } from "@/components/providers/app-provider";
-import { CinematicPlayer } from "@/components/player/cinematic-player";
+import { Player } from "@/components/player/player";
 import { MediaRow } from "@/components/media/media-row";
 import { ContinueWatching } from "@/components/media/continue-watching";
+import { CastRow } from "@/components/media/cast-row";
 import { SmartImage } from "@/components/ui/smart-image";
 import { imageUrl } from "@/lib/tmdb";
 import { cn, formatDate, formatRating, getYear } from "@/lib/utils";
@@ -76,23 +77,10 @@ export function TVWatch({
   };
 
   const current = episodes.find((e) => e.episode_number === episodeNumber);
+  const cast = tv.credits?.cast ?? [];
 
   return (
-    <div className="relative min-h-screen pb-16">
-      {/* Cinematic backdrop */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[130vh] overflow-hidden">
-        {tv.backdrop_path && (
-          <SmartImage
-            src={imageUrl(tv.backdrop_path, "original")}
-            alt=""
-            sizes="100vw"
-            className="h-full w-full scale-110 blur-3xl"
-          />
-        )}
-        <div className="absolute inset-0 bg-background/70" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/90 to-background" />
-      </div>
-
+    <div className="min-h-screen pb-16">
       <div className="mx-auto max-w-[1400px] px-4 pt-24 sm:px-6 lg:px-10">
         <div className="mb-4 flex items-center justify-between">
           <Link href={`/tv/${tv.id}`} className="flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-white">
@@ -103,24 +91,13 @@ export function TVWatch({
           </Link>
         </div>
 
-        <CinematicPlayer
+        <Player
           type="tv"
           mediaId={tv.id}
           imdbId={tv.imdb_id}
           title={tv.name ?? "Untitled"}
-          episodeTitle={current?.name}
-          year={getYear(tv.first_air_date)}
-          genres={tv.genres?.map((g) => g.name)}
-          rating={tv.vote_average}
-          posterPath={tv.poster_path}
-          backdropPath={tv.backdrop_path}
-          releaseDate={tv.first_air_date}
           season={seasonNumber}
           episode={episodeNumber}
-          hasPrev={hasPrev}
-          hasNext={hasNext}
-          onPrev={onPrev}
-          onNext={onNext}
         />
 
         {/* Title + meta */}
@@ -198,6 +175,16 @@ export function TVWatch({
             })}
           </div>
         </div>
+
+        {/* Cast */}
+        {cast.length > 0 && (
+          <div className="mt-12">
+            <h2 className="mb-4 flex items-center gap-3 text-lg font-bold tracking-tight sm:text-xl">
+              <span className="h-5 w-1 rounded-full bg-accent" /> Series Cast
+            </h2>
+            <CastRow cast={cast} />
+          </div>
+        )}
 
         {/* Recommendations */}
         <div className="mt-12 space-y-10">

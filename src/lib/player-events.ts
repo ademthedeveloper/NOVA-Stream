@@ -6,7 +6,7 @@ import { PROVIDERS } from "./providers";
 
 /** Origins we accept player events from (postMessage providers only). */
 export const PLAYER_ORIGINS = new Set(
-  PROVIDERS.filter((p) => p.supportsPostMessage).map((p) => p.origin)
+  PROVIDERS.filter((p) => p.supportsProgressEvents).map((p) => p.origin)
 );
 
 export interface NormalizedEvent {

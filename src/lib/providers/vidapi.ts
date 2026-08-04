@@ -1,8 +1,9 @@
-// VidAPI — SECONDARY provider.
-// Full embed with postMessage events, resume (resumeAt), multi-audio & quality.
-// Accepts IMDb (tt…) and TMDb IDs. See https://vidapi.xyz
+// VidAPI — TERTIARY provider.
+// Resume (resumeAt), multi-audio, quality, subtitle URL/language, progress
+// events (PLAYER_EVENT: player_status/player_progress/player_duration).
 
 import type { Provider, ProviderOptions } from "./types";
+import { probeOrigin } from "./probe";
 
 const BASE = "https://vidapi.xyz";
 
@@ -29,10 +30,16 @@ function idSegment(id: string | number, imdbId: string | null): string {
 export const vidapiProvider: Provider = {
   id: "vidapi",
   name: "VidAPI",
-  priority: 2,
-  supports: ["movie", "tv"],
+  priority: 3,
+  supportsMovie: true,
+  supportsTV: true,
+  supportsTMDB: true,
   supportsIMDb: true,
-  supportsPostMessage: true,
+  supportsResume: true,
+  supportsSubtitles: true,
+  supportsAudioTracks: true,
+  supportsQualitySelection: true,
+  supportsProgressEvents: true,
   origin: BASE,
   appearance: {
     color: "#3b82f6",
@@ -42,8 +49,9 @@ export const vidapiProvider: Provider = {
     status: "online",
     features: ["Up to 4K", "Multi-audio", "Resume", "Subtitles"],
   },
-  movieUrl: (id, imdbId, opts) =>
+  getMovieUrl: (id, imdbId, opts) =>
     `${BASE}/embed/movie/${idSegment(id, imdbId)}${buildQuery(opts)}`,
-  tvUrl: (id, season, episode, imdbId, opts) =>
+  getTvUrl: (id, season, episode, imdbId, opts) =>
     `${BASE}/embed/tv/${idSegment(id, imdbId)}/${season}/${episode}${buildQuery(opts)}`,
+  healthCheck: async () => probeOrigin(BASE),
 };
