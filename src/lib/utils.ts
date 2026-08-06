@@ -113,6 +113,14 @@ export function pickTrailer(
   return (officialTrailer ?? anyTrailer ?? anyTeaser ?? yt[0])?.key ?? null;
 }
 
+/** Clean an IPTV channel name: drop resolution tags like "(1080p)". */
+export function cleanChannelName(name: string): string {
+  return (name || "")
+    .replace(/\s*\(\s*\d{2,4}p[^)]*\)/gi, "")
+    .replace(/\s*\[\s*\d{2,4}p[^\]]*\]/gi, "")
+    .trim();
+}
+
 /** Infer "movie" vs "tv" when the API omits `media_type`. */
 export function getMediaType(
   m: { media_type?: string; title?: string; name?: string; first_air_date?: string; release_date?: string }

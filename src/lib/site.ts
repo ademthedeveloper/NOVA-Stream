@@ -61,10 +61,10 @@ export interface LiveSource {
 }
 
 export const LIVE_SOURCES: LiveSource[] = [
+  { id: "sports", label: "Sports", url: "https://iptv-org.github.io/iptv/categories/sports.m3u" },
   { id: "movies", label: "Movies", url: "https://iptv-org.github.io/iptv/categories/movies.m3u" },
   { id: "entertainment", label: "Entertainment", url: "https://iptv-org.github.io/iptv/categories/entertainment.m3u" },
   { id: "news", label: "News", url: "https://iptv-org.github.io/iptv/categories/news.m3u" },
-  { id: "sports", label: "Sports", url: "https://iptv-org.github.io/iptv/categories/sports.m3u" },
   { id: "music", label: "Music", url: "https://iptv-org.github.io/iptv/categories/music.m3u" },
   { id: "kids", label: "Kids", url: "https://iptv-org.github.io/iptv/categories/kids.m3u" },
   { id: "documentary", label: "Documentary", url: "https://iptv-org.github.io/iptv/categories/documentary.m3u" },

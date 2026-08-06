@@ -3,7 +3,7 @@ import { LiveTVGrid } from "@/components/live/live-tv-grid";
 
 export const metadata = {
   title: "Live Channels",
-  description: "Stream live TV channels from the Dulo IPTV playlist.",
+  description: "Stream live sports, movies, news and more — free TV channels with logos.",
 };
 
 export default function LivePage() {

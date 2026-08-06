@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Loader2, Search, Radio, X, AlertTriangle, Tv } from "lucide-react";
 import { LIVE_SOURCES } from "@/lib/site";
 import { parseM3U, type LiveChannel } from "@/lib/m3u";
-import { cn } from "@/lib/utils";
+import { cn, cleanChannelName } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type HlsType = import("hls.js").default;
@@ -147,41 +147,49 @@ export function LiveTVGrid() {
       {!loading && !error && filtered.length > 0 && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           <AnimatePresence mode="popLayout">
-            {filtered.slice(0, DISPLAY_LIMIT).map((ch, i) => (
-              <motion.button
-                key={`${ch.id}-${i}`}
-                layout
-                initial={{ opacity: 0, scale: 0.92 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.92 }}
-                transition={{ duration: 0.35, delay: Math.min(i * 0.015, 0.3) }}
-                type="button"
-                onClick={() => setPlaying(ch)}
-                className="group relative flex aspect-video flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-card to-secondary p-3 text-center transition-all duration-500 hover:-translate-y-1.5 hover:border-white/20 hover:shadow-[0_24px_50px_-12px_rgba(0,0,0,0.7)]"
-              >
-                {/* Logo layered over an initials placeholder so cards never look empty */}
-                <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/5 ring-1 ring-white/10">
-                  <span className="text-base font-black text-white/70">
-                    {(ch.title || "?").charAt(0).toUpperCase()}
-                  </span>
-                  {ch.logo && (
-                    <img
-                      src={ch.logo}
-                      alt={ch.title}
-                      loading="lazy"
-                      className="absolute inset-0 h-full w-full object-contain p-1 transition-transform duration-300 group-hover:scale-110"
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).style.display = "none";
-                      }}
-                    />
-                  )}
-                </div>
-                <p className="line-clamp-2 text-[11px] font-semibold leading-tight text-foreground">{ch.title}</p>
-                <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-accent px-1.5 py-0.5 text-[8px] font-bold text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  <Radio className="h-2 w-2" /> LIVE
-                </span>
-              </motion.button>
-            ))}
+            {filtered.slice(0, DISPLAY_LIMIT).map((ch, i) => {
+              const clean = cleanChannelName(ch.title);
+              return (
+                <motion.button
+                  key={`${ch.id}-${i}`}
+                  layout
+                  initial={{ opacity: 0, scale: 0.92 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.92 }}
+                  transition={{ duration: 0.35, delay: Math.min(i * 0.015, 0.3) }}
+                  type="button"
+                  onClick={() => setPlaying(ch)}
+                  className="group relative flex aspect-[4/3] flex-col overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-card to-secondary transition-all duration-500 hover:-translate-y-1.5 hover:border-white/20 hover:shadow-[0_24px_50px_-12px_rgba(0,0,0,0.7)]"
+                >
+                  {/* Prominent logo zone (with initials placeholder behind) */}
+                  <div className="relative flex flex-1 items-center justify-center p-4">
+                    <span className="absolute text-4xl font-black text-white/[0.06]">
+                      {(clean || "?").charAt(0).toUpperCase()}
+                    </span>
+                    {ch.logo && (
+                      <img
+                        src={ch.logo}
+                        alt={clean}
+                        loading="lazy"
+                        className="relative max-h-[68px] max-w-full object-contain transition-transform duration-300 group-hover:scale-110"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).style.opacity = "0";
+                        }}
+                      />
+                    )}
+                    {/* LIVE badge */}
+                    <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-accent px-1.5 py-0.5 text-[8px] font-bold text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                      <Radio className="h-2 w-2" /> LIVE
+                    </span>
+                  </div>
+                  {/* Name + category footer */}
+                  <div className="border-t border-white/[0.06] bg-black/30 px-3 py-2 text-center backdrop-blur">
+                    <p className="truncate text-xs font-bold text-white">{clean}</p>
+                    {ch.group && <p className="truncate text-[10px] uppercase tracking-wide text-white/40">{ch.group}</p>}
+                  </div>
+                </motion.button>
+              );
+            })}
           </AnimatePresence>
         </div>
       )}
@@ -299,7 +307,7 @@ function PlayerModal({ channel, onClose }: { channel: LiveChannel; onClose: () =
             <span className="flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold uppercase text-white">
               <Radio className="h-3 w-3" /> Live
             </span>
-            <h2 className="truncate text-sm font-semibold text-white">{channel.title}</h2>
+            <h2 className="truncate text-sm font-semibold text-white">{cleanChannelName(channel.title)}</h2>
             <span className="hidden truncate text-xs text-muted sm:inline">{channel.group}</span>
           </div>
           <button
