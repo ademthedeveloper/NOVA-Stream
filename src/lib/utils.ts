@@ -131,6 +131,28 @@ export function detectQuality(name: string): string {
   return "HD";
 }
 
+/** Remove items whose id already appeared in earlier rows (homepage dedup). */
+export function uniqueRows<
+  T extends { id: number },
+  R extends { title: string; items: T[] }
+>(rows: R[]): R[] {
+  const seen = new Set<number>();
+  return rows.map((row) => {
+    const items = row.items.filter((it) => {
+      if (seen.has(it.id)) return false;
+      seen.add(it.id);
+      return true;
+    });
+    return { ...row, items };
+  });
+}
+
+/** Dedupe a single list by id (preserves first occurrence, stable order). */
+export function dedupeById<T extends { id: number }>(items: T[]): T[] {
+  const seen = new Set<number>();
+  return items.filter((it) => (seen.has(it.id) ? false : (seen.add(it.id), true)));
+}
+
 /** Infer "movie" vs "tv" when the API omits `media_type`. */
 export function getMediaType(
   m: { media_type?: string; title?: string; name?: string; first_air_date?: string; release_date?: string }
