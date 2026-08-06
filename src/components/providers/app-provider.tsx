@@ -15,6 +15,8 @@ import {
   DEFAULT_PROVIDER_ID,
   type PlayerSettings,
 } from "@/lib/providers";
+import { getSupabase } from "@/lib/supabase/client";
+import { useAuth } from "@/components/providers/auth-provider";
 
 /* ------------------------------- Types ------------------------------- */
 
@@ -131,6 +133,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     DEFAULT_PROVIDER_ID
   );
   const toastId = useRef(0);
+  const { user } = useAuth();
 
   // Hydrate from localStorage once on mount.
   useEffect(() => {
@@ -328,6 +331,89 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (hydrated) write(KEYS.provider, preferredProvider);
   }, [preferredProvider, hydrated]);
+
+  /* ----------- Supabase watchlist sync (only when signed in) ----------- */
+  const remoteLoaded = useRef(false);
+
+  // Load the user's watchlist + subscribe to live cross-device changes.
+  useEffect(() => {
+    const sb = getSupabase();
+    if (!sb || !user) {
+      remoteLoaded.current = false;
+      return;
+    }
+    let active = true;
+
+    const loadRemote = async () => {
+      const { data } = await sb.from("watchlists").select("item").eq("user_id", user.id);
+      if (!active) return;
+      const remote = ((data ?? []) as { item: SavedItem }[])
+        .map((r) => r.item)
+        .filter((x): x is SavedItem => Boolean(x && typeof x.id === "number"));
+
+      setWatchlist((prev) => {
+        const remoteIds = new Set(remote.map((w) => w.id));
+        // First-time sync with an empty cloud list: keep local (it'll upload).
+        if (remote.length === 0 && prev.length > 0 && !remoteLoaded.current) return prev;
+        // Remote is the source of truth, but preserve items added locally in the
+        // last 30s that haven't synced yet so nothing is lost mid-flight.
+        const cutoff = Date.now() - 30000;
+        const fresh = prev.filter((w) => w.addedAt > cutoff && !remoteIds.has(w.id));
+        const map = new Map<number, SavedItem>();
+        remote.forEach((w) => map.set(w.id, { ...w, addedAt: w.addedAt ?? Date.now() }));
+        fresh.forEach((w) => map.set(w.id, w));
+        const next = Array.from(map.values()).sort((a, b) => b.addedAt - a.addedAt);
+        // Skip the state update when the id-set is unchanged (avoids feedback loops).
+        const same =
+          prev.length === next.length && next.every((w) => prev.some((p) => p.id === w.id));
+        return same ? prev : next;
+      });
+      remoteLoaded.current = true;
+    };
+
+    loadRemote();
+    const channel = sb
+      .channel(`watchlist-${user.id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "watchlists", filter: `user_id=eq.${user.id}` },
+        () => loadRemote()
+      )
+      .subscribe();
+
+    return () => {
+      active = false;
+      sb.removeChannel(channel);
+    };
+  }, [user]);
+
+  // Push local watchlist changes to the cloud (debounced) when signed in.
+  useEffect(() => {
+    if (!remoteLoaded.current || !user) return;
+    const sb = getSupabase();
+    if (!sb) return;
+    const t = setTimeout(async () => {
+      const ids = watchlist.map((w) => w.id);
+      try {
+        if (ids.length) {
+          await sb
+            .from("watchlists")
+            .delete()
+            .eq("user_id", user.id)
+            .not("item_id", "in", `(${ids.join(",")})`);
+          await sb.from("watchlists").upsert(
+            watchlist.map((w) => ({ user_id: user.id, item_id: w.id, item: w })),
+            { onConflict: "user_id,item_id" }
+          );
+        } else {
+          await sb.from("watchlists").delete().eq("user_id", user.id);
+        }
+      } catch {
+        /* transient network error — the next change retries */
+      }
+    }, 700);
+    return () => clearTimeout(t);
+  }, [watchlist, user]);
 
   const value = useMemo<AppContextValue>(
     () => ({

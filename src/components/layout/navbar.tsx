@@ -21,7 +21,9 @@ import { NAV_LINKS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
 import { SearchOverlay } from "@/components/search/search-overlay";
+import { AuthModal } from "@/components/auth/auth-modal";
 import { useApp } from "@/components/providers/app-provider";
+import { useAuth } from "@/components/providers/auth-provider";
 
 // Icons for the mobile bottom navigation (5 slots).
 const BOTTOM = [
@@ -36,6 +38,9 @@ export function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const { commandOpen, setCommandOpen } = useApp();
+  const { user, signOut } = useAuth();
+  const [authOpen, setAuthOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { scrollY } = useScroll();
   // Shrink the bar slightly as the user scrolls.
   const navScale = useTransform(scrollY, [0, 120], [1, 0.97]);
@@ -137,15 +142,70 @@ export function Navbar() {
                 <Settings className="h-[18px] w-[18px]" />
               </IconButton>
             </button>
-            {/* Sign in / avatar */}
-            <button
-              type="button"
-              aria-label="Sign in"
-              className="ml-1 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition-transform hover:scale-105"
-            >
-              <User className="h-4 w-4" />
-              <span className="hidden sm:inline">Sign In</span>
-            </button>
+            {/* Account: avatar + menu when signed in, otherwise Sign In */}
+            {user ? (
+              <div className="relative ml-1">
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  aria-label="Account"
+                  className="flex items-center gap-2 rounded-full bg-white/10 p-1 pr-3 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">
+                    {(user.email ?? "?").charAt(0).toUpperCase()}
+                  </span>
+                  <span className="hidden max-w-[120px] truncate sm:inline">{user.email}</span>
+                </button>
+                <AnimatePresence>
+                  {menuOpen && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label="Close menu"
+                        tabIndex={-1}
+                        onClick={() => setMenuOpen(false)}
+                        className="fixed inset-0 z-40 cursor-default"
+                      />
+                      <motion.div
+                        initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                        transition={{ duration: 0.18 }}
+                        className="glass-strong absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-2xl border border-white/[0.08] p-2 shadow-2xl"
+                      >
+                        <div className="px-3 py-2">
+                          <p className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Watchlist synced
+                          </p>
+                          <p className="mt-0.5 truncate text-xs text-white/50">{user.email}</p>
+                        </div>
+                        <hr className="my-1 border-white/[0.06]" />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuOpen(false);
+                            signOut();
+                          }}
+                          className="block w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                        >
+                          Sign out
+                        </button>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                aria-label="Sign in"
+                className="ml-1 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition-transform hover:scale-105"
+              >
+                <User className="h-4 w-4" />
+                <span className="hidden sm:inline">Sign In</span>
+              </button>
+            )}
           </div>
         </motion.nav>
       </motion.header>
@@ -183,6 +243,7 @@ export function Navbar() {
       </nav>
 
       <SearchOverlay open={commandOpen} onClose={() => setCommandOpen(false)} />
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </>
   );
 }

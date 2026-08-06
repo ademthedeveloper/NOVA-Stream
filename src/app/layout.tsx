@@ -5,6 +5,7 @@ import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { SITE } from "@/lib/site";
 import { AppProvider } from "@/components/providers/app-provider";
+import { AuthProvider } from "@/components/providers/auth-provider";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Toaster } from "@/components/ui/toaster";
@@ -83,14 +84,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <AppProvider>
-          <Navbar />
-          <main className="min-h-screen">{children}</main>
-          <Footer />
-          {/* spacer so content clears the mobile floating bottom nav */}
-          <div aria-hidden className="h-20 md:hidden" />
-          <Toaster />
-        </AppProvider>
+        <AuthProvider>
+          <AppProvider>
+            <Navbar />
+            <main className="min-h-screen">{children}</main>
+            <Footer />
+            {/* spacer so content clears the mobile floating bottom nav */}
+            <div aria-hidden className="h-20 md:hidden" />
+            <Toaster />
+          </AppProvider>
+        </AuthProvider>
       </body>
     </html>
   );
