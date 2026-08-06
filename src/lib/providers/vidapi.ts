@@ -51,7 +51,11 @@ export const vidapiProvider: Provider = {
   },
   getMovieUrl: (id, imdbId, opts) =>
     `${BASE}/embed/movie/${idSegment(id, imdbId)}${buildQuery(opts)}`,
+  movieUrl: (id, imdbId, opts) =>
+    `${BASE}/embed/movie/${idSegment(id, imdbId)}${buildQuery(opts)}`,
   getTvUrl: (id, season, episode, imdbId, opts) =>
+    `${BASE}/embed/tv/${idSegment(id, imdbId)}/${season}/${episode}${buildQuery(opts)}`,
+  tvUrl: (id, season, episode, imdbId, opts) =>
     `${BASE}/embed/tv/${idSegment(id, imdbId)}/${season}/${episode}${buildQuery(opts)}`,
   healthCheck: async () => probeOrigin(BASE),
 };

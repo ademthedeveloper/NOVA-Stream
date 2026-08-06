@@ -98,6 +98,7 @@ export function TVWatch({
           title={tv.name ?? "Untitled"}
           season={seasonNumber}
           episode={episodeNumber}
+          backdropPath={tv.backdrop_path}
         />
 
         {/* Title + meta */}

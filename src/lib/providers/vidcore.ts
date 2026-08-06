@@ -37,7 +37,11 @@ export const vidcoreProvider: Provider = {
   },
   getMovieUrl: (id, imdbId) =>
     `${VIDCORE_BASE}/embed/movie/${idSegment(id, imdbId)}`,
+  movieUrl: (id, imdbId) =>
+    `${VIDCORE_BASE}/embed/movie/${idSegment(id, imdbId)}`,
   getTvUrl: (id, season, episode, imdbId) =>
+    `${VIDCORE_BASE}/embed/tv/${idSegment(id, imdbId)}/${season}/${episode}`,
+  tvUrl: (id, season, episode, imdbId) =>
     `${VIDCORE_BASE}/embed/tv/${idSegment(id, imdbId)}/${season}/${episode}`,
   healthCheck: async () => probeOrigin(VIDCORE_BASE),
 };

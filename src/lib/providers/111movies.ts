@@ -29,7 +29,10 @@ export const movies111Provider: Provider = {
     features: ["IMDb", "TMDB", "Fallback"],
   },
   getMovieUrl: (id, imdbId) => `${BASE}/movie/${id ?? imdbId}`,
+  movieUrl: (id, imdbId) => `${BASE}/movie/${id ?? imdbId}`,
   getTvUrl: (id, season, episode, imdbId) =>
+    `${BASE}/tv/${id ?? imdbId}/${season}/${episode}`,
+  tvUrl: (id, season, episode, imdbId) =>
     `${BASE}/tv/${id ?? imdbId}/${season}/${episode}`,
   healthCheck: async () => probeOrigin(BASE),
 };

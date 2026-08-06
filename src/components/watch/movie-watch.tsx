@@ -69,6 +69,7 @@ export function MovieWatch({ movie, recommendations, similar, trending }: MovieW
           mediaId={movie.id}
           imdbId={movie.imdb_id}
           title={movie.title ?? "Untitled"}
+          backdropPath={movie.backdrop_path}
         />
 
         {/* Info */}

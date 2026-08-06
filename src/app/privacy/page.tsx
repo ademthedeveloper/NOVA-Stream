@@ -24,8 +24,8 @@ export default function PrivacyPage() {
       <SH>Third-party services</SH>
       <p>
         Title metadata and artwork are fetched from TMDb. Video playback is provided
-        through the VidFast embed. These services may set their own cookies or collect
-        data according to their respective privacy policies.
+        through third-party streaming embeds. These services may set their own cookies
+        or collect data according to their respective privacy policies.
       </p>
 
       <SH>Analytics</SH>

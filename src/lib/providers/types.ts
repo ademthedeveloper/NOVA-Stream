@@ -107,6 +107,20 @@ export interface Provider {
     imdbId: string | null,
     opts?: ProviderOptions
   ): string;
+  /** Legacy alias for getMovieUrl (kept for backwards compatibility). */
+  movieUrl(
+    id: string | number,
+    imdbId: string | null,
+    opts?: ProviderOptions
+  ): string;
+  /** Legacy alias for getTvUrl (kept for backwards compatibility). */
+  tvUrl(
+    id: string | number,
+    season: number,
+    episode: number,
+    imdbId: string | null,
+    opts?: ProviderOptions
+  ): string;
   /** Best-effort reachability probe (used for the status indicator). */
   healthCheck(): Promise<boolean>;
 }

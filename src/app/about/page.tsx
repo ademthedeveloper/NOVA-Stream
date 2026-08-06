@@ -43,7 +43,7 @@ export default function AboutPage() {
           TMDb
         </a>
         . This product uses the TMDb API but is not endorsed or certified by TMDb.
-        Playback is delivered via the VidFast embed.
+        Playback is delivered through third-party streaming sources.
       </p>
     </StaticShell>
   );

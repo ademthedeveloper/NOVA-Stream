@@ -130,9 +130,8 @@ export function Footer() {
             >
               TMDb
             </a>
-            . Playback via Peachify, with VidAPI, VidFast &amp; 111Movies
-            fallbacks. This product uses the TMDb API but is not endorsed or
-            certified by TMDb.
+            . Playback is delivered through third-party streaming sources. This
+            product uses the TMDb API but is not endorsed or certified by TMDb.
           </p>
         </div>
       </div>

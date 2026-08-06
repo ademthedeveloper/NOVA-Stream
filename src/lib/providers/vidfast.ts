@@ -28,7 +28,10 @@ export const vidfastProvider: Provider = {
     features: ["Lite", "Autoplay", "Backup"],
   },
   getMovieUrl: (id) => `${BASE}/movie/${id}?autoPlay=true`,
+  movieUrl: (id) => `${BASE}/movie/${id}?autoPlay=true`,
   getTvUrl: (id, season, episode) =>
+    `${BASE}/tv/${id}/${season}/${episode}?autoPlay=true`,
+  tvUrl: (id, season, episode) =>
     `${BASE}/tv/${id}/${season}/${episode}?autoPlay=true`,
   healthCheck: async () => probeOrigin(BASE),
 };
