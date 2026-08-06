@@ -3,30 +3,51 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
-import { Search, Bookmark, Menu, X, User, Command } from "lucide-react";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import {
+  Home,
+  Film,
+  Tv,
+  Sparkles,
+  Compass,
+  Bookmark,
+  Search,
+  Settings,
+  Bell,
+  User,
+  Command,
+} from "lucide-react";
 import { NAV_LINKS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { useApp } from "@/components/providers/app-provider";
 
+// Icons for the mobile bottom navigation (5 slots).
+const BOTTOM = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/movies", label: "Movies", icon: Film },
+  { href: "/tv", label: "TV", icon: Tv },
+  { href: "/discover", label: "Discover", icon: Compass },
+  { href: "/watchlist", label: "List", icon: Bookmark },
+];
+
 export function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const { commandOpen, setCommandOpen, watchlist } = useApp();
+  const { commandOpen, setCommandOpen } = useApp();
+  const { scrollY } = useScroll();
+  // Shrink the bar slightly as the user scrolls.
+  const navScale = useTransform(scrollY, [0, 120], [1, 0.97]);
+  const navWidth = useTransform(scrollY, [0, 120], ["min(100%, 1120px)", "min(100%, 940px)"]);
 
-  // Darken the bar after scrolling away from the top.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Global command palette / search shortcut.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -38,145 +59,153 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [setCommandOpen]);
 
-  // Keep the search overlay synced with the command palette state.
-  useEffect(() => {
-    setSearchOpen(commandOpen);
-  }, [commandOpen]);
-
-  const closeSearch = () => {
-    setSearchOpen(false);
-    setCommandOpen(false);
-  };
-
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
     <>
-      <header
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-          scrolled
-            ? "glass-strong border-b border-line py-2.5"
-            : "border-b border-transparent bg-gradient-to-b from-black/70 to-transparent py-4"
-        )}
+      {/* ---------------- Desktop + mobile-top floating bar ---------------- */}
+      <motion.header
+        style={{ scale: navScale }}
+        className="fixed inset-x-0 top-3 z-50 flex justify-center px-3"
       >
-        <nav className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-          <div className="flex items-center gap-8">
-            <Logo />
+        <motion.nav
+          style={{ width: navWidth }}
+          className={cn(
+            "flex items-center justify-between gap-2 rounded-full border border-white/[0.08] px-3 py-2 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.7)] backdrop-blur-xl transition-colors duration-500",
+            scrolled ? "bg-[#0b0b0b]/80" : "bg-white/[0.04]"
+          )}
+          // Frosted-glass blur applied here.
+        >
+          {/* subtle inner gradient sheen */}
+          <div className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/5" />
 
-            {/* Desktop links */}
-            <ul className="hidden items-center gap-1 lg:flex">
+          <div className="relative flex items-center gap-1 pl-1">
+            <Logo compact />
+            {/* Center links (desktop) */}
+            <ul className="ml-4 hidden items-center gap-0.5 md:flex">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
                     className={cn(
-                      "relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
-                      isActive(link.href)
-                        ? "text-white"
-                        : "text-muted hover:text-white"
+                      "relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300",
+                      isActive(link.href) ? "text-black" : "text-white/70 hover:text-white"
                     )}
                   >
-                    {link.label}
                     {isActive(link.href) && (
                       <motion.span
-                        layoutId="nav-active"
-                        className="absolute inset-0 -z-10 rounded-full bg-card"
+                        layoutId="nav-pill"
+                        className="absolute inset-0 -z-10 rounded-full bg-white"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
                       />
                     )}
+                    {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Command palette / search */}
+          {/* Right actions */}
+          <div className="relative flex items-center gap-1">
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
-              aria-label="Open search"
-              className="group flex items-center gap-2 rounded-full border border-line bg-card/50 py-2 pl-3 pr-2 text-sm text-muted backdrop-blur transition-colors hover:border-white/20 hover:text-white"
+              aria-label="Search"
+              className="group flex items-center gap-2 rounded-full bg-white/[0.06] py-2 pl-3 pr-2 text-sm text-white/70 transition-colors hover:bg-white/10 hover:text-white"
             >
               <Search className="h-4 w-4" />
-              <span className="hidden text-xs sm:inline">Search</span>
-              <kbd className="hidden items-center gap-0.5 rounded border border-line bg-background/60 px-1.5 py-0.5 text-[10px] font-medium text-subtle md:flex">
+              <span className="hidden lg:inline">Search</span>
+              <kbd className="hidden items-center gap-0.5 rounded border border-white/10 bg-black/40 px-1.5 py-0.5 text-[10px] font-medium text-white/40 md:flex">
                 <Command className="h-2.5 w-2.5" />K
               </kbd>
             </button>
-
-            {/* Watchlist */}
+            <IconButton label="Notifications" badge>
+              <Bell className="h-[18px] w-[18px]" />
+            </IconButton>
             <Link
               href="/watchlist"
-              aria-label="Your watchlist"
-              className="relative flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-card hover:text-white"
+              className="hidden sm:block"
+              aria-label="My list"
             >
-              <Bookmark className="h-5 w-5" />
-              {watchlist.length > 0 && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-white">
-                  {watchlist.length}
-                </span>
-              )}
+              <IconButton label="My list">
+                <Bookmark className="h-[18px] w-[18px]" />
+              </IconButton>
             </Link>
-
-            {/* Profile */}
-            <button
-              type="button"
-              aria-label="Profile"
-              className="hidden h-10 w-10 items-center justify-center rounded-full border border-line bg-card text-muted transition-colors hover:text-white sm:flex"
-            >
-              <User className="h-5 w-5" />
+            <button type="button" aria-label="Settings" className="hidden sm:block">
+              <IconButton label="Settings">
+                <Settings className="h-[18px] w-[18px]" />
+              </IconButton>
             </button>
-
-            {/* Mobile menu toggle */}
+            {/* Sign in / avatar */}
             <button
               type="button"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-label="Toggle menu"
-              aria-expanded={mobileOpen}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors hover:bg-card lg:hidden"
+              aria-label="Sign in"
+              className="ml-1 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition-transform hover:scale-105"
             >
-              {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              <User className="h-4 w-4" />
+              <span className="hidden sm:inline">Sign In</span>
             </button>
           </div>
-        </nav>
+        </motion.nav>
+      </motion.header>
 
-        {/* Mobile menu */}
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3 }}
-              className="overflow-hidden lg:hidden"
-            >
-              <ul className="mx-4 mt-3 space-y-1 rounded-2xl border border-line bg-card/80 p-2 backdrop-blur">
-                {NAV_LINKS.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      onClick={() => setMobileOpen(false)}
-                      className={cn(
-                        "block rounded-xl px-4 py-3 text-base font-medium transition-colors",
-                        isActive(link.href)
-                          ? "bg-background text-white"
-                          : "text-muted hover:bg-background hover:text-white"
-                      )}
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
+      {/* ---------------- Mobile floating bottom navigation ---------------- */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-50 flex justify-center pb-[max(env(safe-area-inset-bottom),12px)] md:hidden"
+        aria-label="Primary"
+      >
+        <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#0b0b0b]/85 px-2 py-2 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl">
+          {BOTTOM.map(({ href, label, icon: Icon }) => {
+            const active = isActive(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={cn(
+                  "relative flex h-11 w-12 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-colors",
+                  active ? "text-black" : "text-white/60"
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="bottom-pill"
+                    className="absolute inset-0 -z-10 rounded-full bg-white"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+                <Icon className="h-[18px] w-[18px]" />
+                <span>{label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
 
-      <SearchOverlay open={searchOpen} onClose={closeSearch} />
+      <SearchOverlay open={commandOpen} onClose={() => setCommandOpen(false)} />
     </>
+  );
+}
+
+function IconButton({
+  children,
+  label,
+  badge,
+}: {
+  children: React.ReactNode;
+  label: string;
+  badge?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className="relative flex h-10 w-10 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+    >
+      {children}
+      {badge && (
+        <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-accent" />
+      )}
+    </button>
   );
 }

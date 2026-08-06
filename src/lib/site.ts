@@ -20,10 +20,9 @@ export const NAV_LINKS: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Movies", href: "/movies" },
   { label: "TV Shows", href: "/tv" },
-  { label: "Live Channels", href: "/live" },
-  { label: "Trending", href: "/trending" },
-  { label: "Top Rated", href: "/top-rated" },
-  { label: "Genres", href: "/genres" },
+  { label: "Anime", href: "/anime" },
+  { label: "Discover", href: "/discover" },
+  { label: "My List", href: "/watchlist" },
 ];
 
 export const GENRE_LINKS: NavItem[] = [
@@ -51,6 +50,22 @@ export const LIVE_CATEGORIES = [
   "Documentary",
 ] as const;
 
-/** Live IPTV playlist (M3U) — fetched client-side and parsed with hls.js. */
-export const LIVE_M3U_URL =
-  "https://raw.githubusercontent.com/BuddyChewChew/dulo-tv-epg/main/dulo.m3u";
+/**
+ * Live IPTV playlists (iptv-org public sources) — fetched client-side and
+ * streamed through the /api/stream HLS proxy. Every channel ships a tvg-logo.
+ */
+export interface LiveSource {
+  id: string;
+  label: string;
+  url: string;
+}
+
+export const LIVE_SOURCES: LiveSource[] = [
+  { id: "movies", label: "Movies", url: "https://iptv-org.github.io/iptv/categories/movies.m3u" },
+  { id: "entertainment", label: "Entertainment", url: "https://iptv-org.github.io/iptv/categories/entertainment.m3u" },
+  { id: "news", label: "News", url: "https://iptv-org.github.io/iptv/categories/news.m3u" },
+  { id: "sports", label: "Sports", url: "https://iptv-org.github.io/iptv/categories/sports.m3u" },
+  { id: "music", label: "Music", url: "https://iptv-org.github.io/iptv/categories/music.m3u" },
+  { id: "kids", label: "Kids", url: "https://iptv-org.github.io/iptv/categories/kids.m3u" },
+  { id: "documentary", label: "Documentary", url: "https://iptv-org.github.io/iptv/categories/documentary.m3u" },
+];

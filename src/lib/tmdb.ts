@@ -102,12 +102,14 @@ export function discoverMovies(opts: {
   sort?: string;
   page?: number;
   year?: number;
+  originalLanguage?: string;
 }) {
   return tmdb<PagedResponse<Media>>(`/discover/movie`, {
     with_genres: opts.genre,
     sort_by: opts.sort ?? "popularity.desc",
     page: opts.page ?? 1,
     primary_release_year: opts.year,
+    with_original_language: opts.originalLanguage,
     include_adult: "false",
     "vote_count.gte": opts.sort?.includes("vote_average") ? 200 : undefined,
   });
@@ -138,6 +140,10 @@ export const getTVDetails = (id: number) =>
 /** Fetch a season's full episode list for the TV watch page. */
 export const getSeasonDetails = (id: number, season: number) =>
   tmdb<{ episodes: Episode[] }>(`/tv/${id}/season/${season}`);
+
+/** Fetch logo images (used for the cinematic hero title artwork). */
+export const getLogos = (type: "movie" | "tv", id: number) =>
+  tmdb<{ logos: { file_path: string; iso_639_1: string | null }[] }>(`/${type}/${id}/images`);
 
 /* ----------------------------- Search ----------------------------- */
 

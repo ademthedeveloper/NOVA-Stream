@@ -198,7 +198,7 @@
 
   // ---- Configuration -------------------------------------------------------
   const M3U_URL =
-    "https://raw.githubusercontent.com/BuddyChewChew/dulo-tv-epg/main/dulo.m3u";
+    "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
 
   // ---- Tiny DOM helpers ----------------------------------------------------
   const $ = (sel) => document.querySelector(sel);
@@ -338,8 +338,9 @@
     // Always start from a clean player.
     resetPlayer();
 
-    const url = channel.url;
-    const isM3U8 = /\.m3u8(\?|$)/i.test(url) || /m3u8/i.test(url);
+    // Route through the in-app HLS proxy so cross-origin IPTV streams play.
+    const url = "/api/stream?url=" + encodeURIComponent(channel.url);
+    const isM3U8 = /\.m3u8(\?|$)/i.test(url) || /m3u8/i.test(url) || true;
 
     // 1) hls.js for browsers that need it (Chrome, Firefox, Edge…)
     if (isM3U8 && window.Hls && window.Hls.isSupported()) {

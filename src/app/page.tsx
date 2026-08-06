@@ -1,4 +1,5 @@
-import { getHomeData } from "@/lib/tmdb";
+import { getHomeData, getLogos } from "@/lib/tmdb";
+import { getMediaType } from "@/lib/utils";
 import { Hero } from "@/components/media/hero";
 import { MediaRow } from "@/components/media/media-row";
 import { ContinueWatching } from "@/components/media/continue-watching";
@@ -28,9 +29,23 @@ export default async function HomePage() {
     .filter((m) => m.backdrop_path && m.overview)
     .slice(0, 6);
 
+  // Fetch logo artwork for the cinematic hero titles.
+  const logos: Record<number, string> = {};
+  await Promise.all(
+    featured.map(async (m) => {
+      try {
+        const img = await getLogos(getMediaType(m), m.id);
+        const en = img.logos.find((l) => l.iso_639_1 === "en") ?? img.logos[0];
+        if (en?.file_path) logos[m.id] = en.file_path;
+      } catch {
+        /* some titles have no logos — fine */
+      }
+    })
+  );
+
   return (
     <div className="pb-16">
-      <Hero movies={featured} genreMap={genreMap} />
+      <Hero movies={featured} genreMap={genreMap} logos={logos} />
 
       <div className="relative z-10 -mt-10 space-y-10 md:-mt-16">
         <ContinueWatching />

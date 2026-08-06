@@ -3,7 +3,7 @@ import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /** Brand mark — a play glyph inside a rounded gradient tile. */
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <Link
       href="/"
@@ -16,10 +16,12 @@ export function Logo({ className }: { className?: string }) {
           <path d="M8 5.5v13l11-6.5z" />
         </svg>
       </span>
-      <span className="text-xl font-black tracking-tight text-white">
-        {SITE.name}
-        <span className="text-accent">.</span>
-      </span>
+      {!compact && (
+        <span className="text-xl font-black tracking-tight text-white">
+          {SITE.name}
+          <span className="text-accent">.</span>
+        </span>
+      )}
     </Link>
   );
 }

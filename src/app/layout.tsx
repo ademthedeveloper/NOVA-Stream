@@ -87,6 +87,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Navbar />
           <main className="min-h-screen">{children}</main>
           <Footer />
+          {/* spacer so content clears the mobile floating bottom nav */}
+          <div aria-hidden className="h-20 md:hidden" />
           <Toaster />
         </AppProvider>
       </body>
