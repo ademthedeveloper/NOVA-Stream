@@ -1,4 +1,4 @@
-  // ============================================================================
+// ============================================================================
 //  Supabase configuration (FREE accounts + cross-device watchlist sync)
 // ============================================================================
 //
@@ -21,10 +21,10 @@
 // ============================================================================
 
 export const SUPABASE_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "https://oieqtjxloqgmkmsfggsv.supabase.co"; // e.g. "https://abcdxyz.supabase.co"
+  process.env.NEXT_PUBLIC_SUPABASE_URL || ""; // e.g. "https://abcdxyz.supabase.co"
 
 export const SUPABASE_ANON_KEY =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9pZXF0anhsb3FnbWttc2ZnZ3N2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYwMzU5MDAsImV4cCI6MjEwMTYxMTkwMH0.n2-earSEC5cypratiR1YF25p3VJdxmd9-vg59C13VK0";
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);

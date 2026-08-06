@@ -25,6 +25,8 @@ interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (email: string, password: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
+  signInWithOAuth: (provider: "google" | "discord") => Promise<void>;
+  resetPassword: (email: string) => Promise<AuthResult>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -75,6 +77,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (supabase) await supabase.auth.signOut();
   }, [supabase]);
 
+  const signInWithOAuth = useCallback(
+    async (provider: "google" | "discord") => {
+      if (!supabase) return;
+      await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo:
+            typeof window !== "undefined" ? `${window.location.origin}/login` : undefined,
+        },
+      });
+    },
+    [supabase]
+  );
+
+  const resetPassword = useCallback(
+    async (email: string): Promise<AuthResult> => {
+      if (!supabase) return { error: "Accounts are not configured yet." };
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo:
+          typeof window !== "undefined" ? `${window.location.origin}/login` : undefined,
+      });
+      return { error: error?.message };
+    },
+    [supabase]
+  );
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user: session?.user ?? null,
@@ -84,8 +112,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signOut,
+      signInWithOAuth,
+      resetPassword,
     }),
-    [session, loading, configured, signIn, signUp, signOut]
+    [session, loading, configured, signIn, signUp, signOut, signInWithOAuth, resetPassword]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

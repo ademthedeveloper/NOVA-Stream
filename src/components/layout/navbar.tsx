@@ -21,7 +21,6 @@ import { NAV_LINKS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
 import { SearchOverlay } from "@/components/search/search-overlay";
-import { AuthModal } from "@/components/auth/auth-modal";
 import { useApp } from "@/components/providers/app-provider";
 import { useAuth } from "@/components/providers/auth-provider";
 
@@ -39,7 +38,6 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const { commandOpen, setCommandOpen } = useApp();
   const { user, signOut } = useAuth();
-  const [authOpen, setAuthOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { scrollY } = useScroll();
   // Shrink the bar slightly as the user scrolls.
@@ -196,15 +194,14 @@ export function Navbar() {
                 </AnimatePresence>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => setAuthOpen(true)}
+              <Link
+                href="/login"
                 aria-label="Sign in"
                 className="ml-1 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-black transition-transform hover:scale-105"
               >
                 <User className="h-4 w-4" />
                 <span className="hidden sm:inline">Sign In</span>
-              </button>
+              </Link>
             )}
           </div>
         </motion.nav>
@@ -243,7 +240,6 @@ export function Navbar() {
       </nav>
 
       <SearchOverlay open={commandOpen} onClose={() => setCommandOpen(false)} />
-      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </>
   );
 }
