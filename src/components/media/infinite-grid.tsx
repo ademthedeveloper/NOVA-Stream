@@ -11,6 +11,7 @@ interface InfiniteGridProps {
   sort?: string;
   window?: "day" | "week";
   lang?: string;
+  provider?: number;
   initialItems: Media[];
   /** Page number of the *next* page to fetch (usually 2). */
   startPage: number;
@@ -28,6 +29,7 @@ export function InfiniteGrid({
   sort,
   window,
   lang,
+  provider,
   initialItems,
   startPage,
 }: InfiniteGridProps) {

@@ -40,15 +40,79 @@ export const GENRE_LINKS: NavItem[] = [
   { label: "Romance", href: "/genre/10749" },
 ];
 
-export const LIVE_CATEGORIES = [
-  "All",
-  "Sports",
-  "News",
-  "Movies",
-  "Kids",
-  "Music",
-  "Documentary",
-] as const;
+/** Country → iptv-org playlist code + flag emoji. */
+export interface LiveCountry {
+  code: string;
+  label: string;
+  flag: string;
+}
+
+export const LIVE_COUNTRIES: LiveCountry[] = [
+  { code: "global", label: "Global", flag: "🌍" },
+  { code: "us", label: "USA", flag: "🇺🇸" },
+  { code: "uk", label: "United Kingdom", flag: "🇬🇧" },
+  { code: "tr", label: "Türkiye", flag: "🇹🇷" },
+  { code: "de", label: "Germany", flag: "🇩🇪" },
+  { code: "fr", label: "France", flag: "🇫🇷" },
+  { code: "it", label: "Italy", flag: "🇮🇹" },
+  { code: "es", label: "Spain", flag: "🇪🇸" },
+  { code: "ca", label: "Canada", flag: "🇨🇦" },
+  { code: "au", label: "Australia", flag: "🇦🇺" },
+  { code: "jp", label: "Japan", flag: "🇯🇵" },
+  { code: "kr", label: "South Korea", flag: "🇰🇷" },
+  { code: "in", label: "India", flag: "🇮🇳" },
+  { code: "br", label: "Brazil", flag: "🇧🇷" },
+  { code: "sa", label: "Saudi Arabia", flag: "🇸🇦" },
+  { code: "ae", label: "UAE", flag: "🇦🇪" },
+];
+
+/** Live categories mapped to iptv-org group-title keywords for filtering. */
+export interface LiveCategory {
+  id: string;
+  label: string;
+  /** Substrings matched (case-insensitive) against group-title. */
+  keywords: string[];
+}
+
+export const LIVE_CATEGORIES: LiveCategory[] = [
+  { id: "all", label: "All", keywords: [] },
+  { id: "sports", label: "Sports", keywords: ["sport"] },
+  { id: "news", label: "News", keywords: ["news"] },
+  { id: "entertainment", label: "Entertainment", keywords: ["entertainment", "general", "series", "comedy"] },
+  { id: "movies", label: "Movies", keywords: ["movie", "cinema", "classic"] },
+  { id: "kids", label: "Kids", keywords: ["kids", "child", "animation", "cartoon"] },
+  { id: "music", label: "Music", keywords: ["music"] },
+  { id: "documentaries", label: "Documentaries", keywords: ["documentary", "education", "culture", "science"] },
+  { id: "lifestyle", label: "Lifestyle", keywords: ["lifestyle", "outdoor", "cooking", "travel"] },
+  { id: "religious", label: "Religious", keywords: ["religious", "faith", "islam", "christian"] },
+  { id: "business", label: "Business", keywords: ["business", "finance", "legislative"] },
+  { id: "weather", label: "Weather", keywords: ["weather"] },
+];
+
+/** Sports subcategories matched against channel names. */
+export interface SportSub {
+  id: string;
+  label: string;
+  keywords: string[];
+}
+
+export const SPORTS_SUBS: SportSub[] = [
+  { id: "all", label: "All Sports", keywords: [] },
+  { id: "football", label: "Football", keywords: ["football", "soccer", "futbol", "fútbol", "fc "] },
+  { id: "f1", label: "Formula 1", keywords: ["f1", "formula"] },
+  { id: "basketball", label: "Basketball", keywords: ["nba", "basket", "bball"] },
+  { id: "nfl", label: "NFL", keywords: ["nfl", "gridiron"] },
+  { id: "mlb", label: "MLB", keywords: ["mlb", "baseball"] },
+  { id: "nhl", label: "NHL", keywords: ["nhl", "hockey"] },
+  { id: "tennis", label: "Tennis", keywords: ["tennis", "atp", "wta"] },
+  { id: "golf", label: "Golf", keywords: ["golf", "pga"] },
+  { id: "cycling", label: "Cycling", keywords: ["cycl", "tour de"] },
+  { id: "motorsports", label: "Motorsports", keywords: ["motor", "racing", "auto", "rally"] },
+  { id: "ufc", label: "UFC / MMA", keywords: ["ufc", "mma", "fight"] },
+  { id: "boxing", label: "Boxing", keywords: ["boxing", "boxe"] },
+  { id: "wwe", label: "WWE", keywords: ["wwe", "wrestl", "raw", "smackdown"] },
+  { id: "olympics", label: "Olympics", keywords: ["olymp", "ioc"] },
+];
 
 /**
  * Live IPTV playlists (iptv-org public sources) — fetched client-side and

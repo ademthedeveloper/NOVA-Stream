@@ -26,6 +26,7 @@ export async function GET(request: Request) {
   const sort = searchParams.get("sort") ?? "popularity.desc";
   const window = (searchParams.get("window") as "day" | "week") ?? "week";
   const lang = searchParams.get("lang") ?? "";
+  const provider = searchParams.get("provider");
   const page = Math.min(Math.max(Number(searchParams.get("page") ?? 1), 1), 500);
 
   let results: Media[] = [];

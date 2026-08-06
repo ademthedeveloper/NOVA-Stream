@@ -103,6 +103,8 @@ export function discoverMovies(opts: {
   page?: number;
   year?: number;
   originalLanguage?: string;
+  provider?: number;
+  watchRegion?: string;
 }) {
   return tmdb<PagedResponse<Media>>(`/discover/movie`, {
     with_genres: opts.genre,
@@ -110,9 +112,19 @@ export function discoverMovies(opts: {
     page: opts.page ?? 1,
     primary_release_year: opts.year,
     with_original_language: opts.originalLanguage,
+    with_watch_providers: opts.provider,
+    watch_region: opts.watchRegion ?? (opts.provider ? "US" : undefined),
     include_adult: "false",
     "vote_count.gte": opts.sort?.includes("vote_average") ? 200 : undefined,
   });
+}
+
+/** Fetch watch providers (streaming services) with logos for a region. */
+export function getWatchProviders(region = "US") {
+  return tmdb<{ results: { provider_id: number; provider_name: string; logo_path: string | null }[] }>(
+    `/watch/providers/movie`,
+    { watch_region: region }
+  );
 }
 
 export function discoverTV(opts: { genre?: number; sort?: string; page?: number }) {

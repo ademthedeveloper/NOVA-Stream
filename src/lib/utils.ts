@@ -118,7 +118,17 @@ export function cleanChannelName(name: string): string {
   return (name || "")
     .replace(/\s*\(\s*\d{2,4}p[^)]*\)/gi, "")
     .replace(/\s*\[\s*\d{2,4}p[^\]]*\]/gi, "")
+    .replace(/\s*\(.*?\)\s*$/gi, "")
     .trim();
+}
+
+/** Detect a quality badge from a channel name: 4K / FHD / HD. */
+export function detectQuality(name: string): string {
+  const n = (name || "").toLowerCase();
+  if (/\b(2160|4k|uhd)\b/.test(n)) return "4K";
+  if (/\b(1080|fhd)\b/.test(n)) return "FHD";
+  if (/\b(720|hd)\b/.test(n)) return "HD";
+  return "HD";
 }
 
 /** Infer "movie" vs "tv" when the API omits `media_type`. */
