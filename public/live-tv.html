@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dulo TV — Live Grid</title>
+
+<!--
+  ============================================================================
+  Drop-in live-TV grid + HLS player.
+  - Fetches + parses an .m3u playlist
+  - Renders a responsive card grid (#movie-grid / #movies)
+  - Plays streams in a modal using hls.js
+  - No ads, analytics, or tracking — only hls.js from the CDN
+  Copy the <style>, the markup, and the <script> blocks into your existing page.
+  ============================================================================
+-->
+
+<!-- ============ 1) MINIMAL CSS (copy into your stylesheet / <style>) ============ -->
+<style>
+  :root {
+    --tv-card-bg: #141414;
+    --tv-card-fg: #ffffff;
+    --tv-muted: #a0a0a0;
+    --tv-accent: #e50914;
+    --tv-radius: 14px;
+  }
+
+  /* Responsive grid: as many columns as fit, never narrower than 200px */
+  .movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 0 auto;
+    max-width: 1400px;
+    padding: 16px;
+  }
+
+  .movie-card {
+    background: var(--tv-card-bg);
+    border-radius: var(--tv-radius);
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    outline: none;
+  }
+  .movie-card:hover,
+  .movie-card:focus-visible {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .8);
+    border-color: rgba(255, 255, 255, .25);
+  }
+
+  .movie-card__logo {
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    object-fit: cover;
+    background: #0b0b0b;
+    display: block;
+  }
+  /* Placeholder shown when there is no logo (or it fails to load) */
+  .movie-card__placeholder {
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1c1c1c, #0b0b0b);
+    color: var(--tv-muted);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .movie-card__body { padding: 10px 12px 14px; }
+  .movie-card__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--tv-card-fg);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .movie-card__cat {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--tv-muted);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+
+  /* Live badge that appears on hover */
+  .movie-card__live {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: var(--tv-accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    padding: 3px 7px;
+    border-radius: 6px;
+    opacity: 0;
+    transition: opacity .25s ease;
+  }
+  .movie-card:hover .movie-card__live,
+  .movie-card:focus-visible .movie-card__live { opacity: 1; }
+
+  .movie-grid__status { padding: 24px; text-align: center; color: var(--tv-muted); }
+
+  /* ============ Modal + video player ============ */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .85);
+    backdrop-filter: blur(6px);
+    padding: 16px;
+  }
+  .modal.open { display: flex; }
+
+  .modal__content {
+    position: relative;
+    width: min(1100px, 100%);
+    background: #000;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .1);
+  }
+  #player { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+
+  .modal__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #111;
+  }
+  .modal__title { margin: 0; font-size: 14px; font-weight: 600; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modal__close {
+    flex: none;
+    border: 1px solid rgba(255, 255, 255, .2);
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s ease;
+  }
+  .modal__close:hover { background: var(--tv-accent); border-color: var(--tv-accent); }
+</style>
+</head>
+
+<body>
+
+<!-- ============ 2) MARKUP (the only required elements) ============ -->
+<!--
+  The grid renders here. The script looks for #movie-grid first, then #movies.
+  Add class="movie-grid" so the auto-fit grid styles apply.
+-->
+<main id="movie-grid" class="movie-grid">
+  <p class="movie-grid__status">Loading channels…</p>
+</main>
+
+<!--
+  The modal + HLS <video>. It starts hidden and opens when a card is clicked.
+-->
+<div class="modal" id="tv-modal" role="dialog" aria-modal="true" aria-label="Stream player">
+  <div class="modal__content">
+    <div class="modal__bar">
+      <h2 class="modal__title" id="tv-modal-title">Now Playing</h2>
+      <button class="modal__close" id="tv-modal-close" type="button">Close</button>
+    </div>
+    <video id="player" controls playsinline preload="metadata"></video>
+  </div>
+</div>
+
+<!-- hls.js (only external script — no ads / analytics / tracking) -->
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+<!-- ============ 3) SCRIPT (the loader / parser / player) ============ -->
+<script>
+(function () {
+  "use strict";
+
+  // ---- Configuration -------------------------------------------------------
+  const M3U_URL =
+    "https://raw.githubusercontent.com/BuddyChewChew/dulo-tv-epg/main/dulo.m3u";
+
+  // ---- Tiny DOM helpers ----------------------------------------------------
+  const $ = (sel) => document.querySelector(sel);
+  const grid = $("#movie-grid") || $("#movies");
+
+  /**
+   * Parse an .m3u / .m3u8 playlist text into a list of channel objects.
+   * Each item: { id, title, logo, group, url }
+   */
+  function parseM3U(text) {
+    const lines = text.split(/\r?\n/);
+    const channels = [];
+    let current = null;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+
+      if (line.startsWith("#EXTINF")) {
+        // Pull every key="value" attribute off the #EXTINF line.
+        const attrs = {};
+        const attrRe = /([a-zA-Z0-9_-]+)="([^"]*)"/g;
+        let m;
+        while ((m = attrRe.exec(line)) !== null) {
+          attrs[m[1].toLowerCase()] = m[2];
+        }
+        // Some playlists put the display name after the last comma.
+        const commaIdx = line.lastIndexOf(",");
+        const nameFromComma = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : "";
+
+        current = {
+          id: attrs["tvg-id"] || "",                 // debugging only
+          title: attrs["tvg-name"] || nameFromComma || "Untitled",
+          logo: attrs["tvg-logo"] || "",
+          group: attrs["group-title"] || "",
+          url: "",
+        };
+      } else if (line.startsWith("#")) {
+        // #EXTM3U, #EXTGRP, etc. — keep scanning for the stream URL.
+        continue;
+      } else if (current) {
+        current.url = line;
+        if (current.url) channels.push(current);
+        current = null;
+      }
+    }
+    return channels;
+  }
+
+  // ---- Build a single card -------------------------------------------------
+  function createCard(channel) {
+    const card = document.createElement("article");
+    card.className = "movie-card";
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", "Play " + channel.title);
+
+    // Live badge (shows on hover)
+    const live = document.createElement("span");
+    live.className = "movie-card__live";
+    live.textContent = "LIVE";
+    card.appendChild(live);
+
+    // Logo or placeholder
+    if (channel.logo) {
+      const img = document.createElement("img");
+      img.className = "movie-card__logo";
+      img.src = channel.logo;
+      img.alt = channel.title;
+      img.loading = "lazy";
+      img.addEventListener("error", function () {
+        const ph = document.createElement("div");
+        ph.className = "movie-card__placeholder";
+        ph.textContent = (channel.title || "?").charAt(0).toUpperCase();
+        img.replaceWith(ph);
+      });
+      card.appendChild(img);
+    } else {
+      const ph = document.createElement("div");
+      ph.className = "movie-card__placeholder";
+      ph.textContent = (channel.title || "?").charAt(0).toUpperCase();
+      card.appendChild(ph);
+    }
+
+    // Body: title + optional category
+    const body = document.createElement("div");
+    body.className = "movie-card__body";
+
+    const title = document.createElement("h3");
+    title.className = "movie-card__title";
+    title.textContent = channel.title;
+    body.appendChild(title);
+
+    if (channel.group) {
+      const cat = document.createElement("div");
+      cat.className = "movie-card__cat";
+      cat.textContent = channel.group;
+      body.appendChild(cat);
+    }
+    card.appendChild(body);
+
+    // Open the player on click / Enter / Space
+    const open = () => openPlayer(channel);
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    });
+
+    return card;
+  }
+
+  // ---- Render the grid -----------------------------------------------------
+  function renderGrid(channels) {
+    if (!grid) return;
+    grid.innerHTML = "";
+    if (!channels.length) {
+      grid.innerHTML = '<p class="movie-grid__status">No channels found in the playlist.</p>';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    channels.forEach((ch) => frag.appendChild(createCard(ch)));
+    grid.appendChild(frag);
+  }
+
+  // ---- HLS player ----------------------------------------------------------
+  let hls = null;
+  const modal = $("#tv-modal");
+  const video = $("#player");
+  const modalTitle = $("#tv-modal-title");
+
+  function openPlayer(channel) {
+    if (!modal || !video) return;
+    modalTitle.textContent = channel.title || "Now Playing";
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+
+    // Always start from a clean player.
+    resetPlayer();
+
+    const url = channel.url;
+    const isM3U8 = /\.m3u8(\?|$)/i.test(url) || /m3u8/i.test(url);
+
+    // 1) hls.js for browsers that need it (Chrome, Firefox, Edge…)
+    if (isM3U8 && window.Hls && window.Hls.isSupported()) {
+      hls = new window.Hls({ enableWorker: true, lowLatencyMode: true });
+      hls.loadSource(url);
+      hls.attachMedia(video);
+      hls.on(window.Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+      hls.on(window.Hls.Events.ERROR, (_evt, data) => {
+        if (data && data.fatal) {
+          // Try one recovery pass, otherwise give up gracefully.
+          switch (data.type) {
+            case window.Hls.ErrorTypes.NETWORK_ERROR: hls.startLoad(); break;
+            case window.Hls.ErrorTypes.MEDIA_ERROR:   hls.recoverMediaError(); break;
+            default: resetPlayer();
+          }
+        }
+      });
+    }
+    // 2) Native HLS (Safari / iOS)
+    else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = url;
+      video.addEventListener("loadedmetadata", () => video.play().catch(() {}), { once: true });
+    }
+    // 3) Direct fallback (mp4 / progressive)
+    else {
+      video.src = url;
+      video.play().catch(() => {});
+    }
+  }
+
+  function resetPlayer() {
+    try { video.pause(); } catch (e) {}
+    if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+    video.removeAttribute("src");
+    try { video.load(); } catch (e) {}
+  }
+
+  function closePlayer() {
+    resetPlayer();
+    if (modal) modal.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  // Wire up modal close: button, backdrop click, Escape key
+  if (modal) {
+    $("#tv-modal-close")?.addEventListener("click", closePlayer);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closePlayer(); });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal && modal.classList.contains("open")) closePlayer();
+  });
+
+  // ---- Bootstrap -----------------------------------------------------------
+  async function init() {
+    if (!grid) {
+      console.error('[Dulo TV] No container found: add <div id="movie-grid"></div> or <div id="movies"></div>');
+      return;
+    }
+    try {
+      const res = await fetch(M3U_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const text = await res.text();
+      const channels = parseM3U(text);
+      // tvg-id is kept on each channel for debugging (channel.id).
+      renderGrid(channels);
+      console.log("[Dulo TV] Loaded " + channels.length + " channels.");
+    } catch (err) {
+      grid.innerHTML =
+        '<p class="movie-grid__status">Could not load the playlist. Please try again later.</p>';
+      console.error("[Dulo TV] Failed to load playlist:", err);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+</body>
+</html>

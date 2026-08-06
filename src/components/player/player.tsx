@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, RefreshCw, Play } from "lucide-react";
+import { AlertTriangle, RefreshCw, Play, Shuffle } from "lucide-react";
 import { useApp } from "@/components/providers/app-provider";
 import {
   buildEmbedUrl,
@@ -150,8 +150,18 @@ export function Player({ type, mediaId, imdbId, title, season, episode, backdrop
     setActiveId(preferredProvider);
   };
 
+  // Manually cycle to the next source without exposing any provider names.
+  // Useful when an embed loads but the title isn't actually playable there.
+  const switchSource = () => {
+    const idx = orderedProviders.findIndex((p) => p.id === activeId);
+    const next = orderedProviders[(idx + 1) % orderedProviders.length];
+    setAutoTried([]);
+    setStatus("loading");
+    setActiveId(next.id);
+  };
+
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-line bg-black">
+    <div className="group relative aspect-video w-full overflow-hidden rounded-xl border border-line bg-black">
       {/* The embedded source (loaded behind the cinematic overlay) */}
       <iframe
         key={url}
@@ -163,6 +173,17 @@ export function Player({ type, mediaId, imdbId, title, season, episode, backdrop
         allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
         className="absolute inset-0 h-full w-full"
       />
+
+      {/* Discreet manual source switch (no names) — appears on hover */}
+      <button
+        type="button"
+        onClick={switchSource}
+        aria-label="Try another source"
+        title="Try another source"
+        className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur transition-all duration-300 hover:bg-black/80 group-hover:opacity-100"
+      >
+        <Shuffle className="h-4 w-4" />
+      </button>
 
       {/* Cinematic full-bleed loading / switching / failed state */}
       {status !== "ready" && (

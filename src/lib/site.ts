@@ -50,3 +50,7 @@ export const LIVE_CATEGORIES = [
   "Music",
   "Documentary",
 ] as const;
+
+/** Live IPTV playlist (M3U) — fetched client-side and parsed with hls.js. */
+export const LIVE_M3U_URL =
+  "https://raw.githubusercontent.com/BuddyChewChew/dulo-tv-epg/main/dulo.m3u";
