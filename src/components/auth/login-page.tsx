@@ -51,16 +51,6 @@ const SOCIALS: { id: OAuthProvider; label: string; logo: React.ReactNode; classN
     ),
   },
   {
-    id: "apple",
-    label: "Continue with Apple",
-    className: "bg-black text-white border border-white/15 hover:shadow-[0_10px_30px_-8px_rgba(255,255,255,0.25)]",
-    logo: (
-      <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden>
-        <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
-      </svg>
-    ),
-  },
-  {
     id: "github",
     label: "Continue with GitHub",
     className: "bg-[#0d1117] text-white border border-white/15 hover:shadow-[0_10px_30px_-8px_rgba(255,255,255,0.2)]",
@@ -72,7 +62,7 @@ const SOCIALS: { id: OAuthProvider; label: string; logo: React.ReactNode; classN
   },
 ];
 
-export function LoginPage({ backdrop }: { backdrop: string }) {
+export function LoginPage() {
   const router = useRouter();
   const { user, signIn, signUp, resetPassword, signInWithOAuth } = useAuth();
 
@@ -127,37 +117,32 @@ export function LoginPage({ backdrop }: { backdrop: string }) {
 
   return (
     <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#070707] px-4 py-10">
-      {/* ---------------- Cinematic background ---------------- */}
-      <div className="absolute inset-0 -z-10">
-        {backdrop ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <motion.img
-            initial={{ scale: 1.1, opacity: 0 }}
-            animate={{ scale: 1.15, opacity: 1 }}
-            transition={{ duration: 2, ease: "easeOut" }}
-            src={backdrop}
-            alt=""
-            className="h-full w-full scale-125 object-cover blur-2xl"
-          />
-        ) : (
-          <div className="h-full w-full bg-gradient-to-br from-[#0c0c0c] via-[#0a0a0a] to-[#111]" />
-        )}
-        <div className="absolute inset-0 bg-black/75" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-black/90" />
-        {/* floating light orbs */}
+      {/* ---------------- Cinematic dark-green + black gradient background ---------------- */}
+      <div className="absolute inset-0 -z-10 overflow-hidden">
+        {/* base gradient: deep black → charcoal → dark green */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#0c2818_0%,#0a140d_35%,#060907_70%,#000_100%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/90" />
+        {/* layered green glows */}
         <motion.div
-          animate={{ x: [0, 40, 0], y: [0, -30, 0] }}
-          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute left-[10%] top-[15%] h-72 w-72 rounded-full bg-accent/20 blur-[100px]"
+          animate={{ x: [0, 50, 0], y: [0, -40, 0], opacity: [0.5, 0.8, 0.5] }}
+          transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -left-20 top-[8%] h-[28rem] w-[28rem] rounded-full bg-emerald-600/25 blur-[120px]"
         />
         <motion.div
-          animate={{ x: [0, -50, 0], y: [0, 40, 0] }}
+          animate={{ x: [0, -60, 0], y: [0, 50, 0], opacity: [0.4, 0.7, 0.4] }}
           transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-[10%] right-[12%] h-80 w-80 rounded-full bg-sky-500/10 blur-[110px]"
+          className="absolute bottom-[-10%] right-[-5%] h-[32rem] w-[32rem] rounded-full bg-green-700/20 blur-[140px]"
         />
+        <motion.div
+          animate={{ opacity: [0.15, 0.35, 0.15] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 rounded-full bg-emerald-400/15 blur-[100px]"
+        />
+        {/* subtle conic sheen */}
+        <div className="absolute inset-0 opacity-30 bg-[conic-gradient(from_180deg_at_50%_50%,transparent_0%,rgba(16,185,129,0.08)_25%,transparent_50%,rgba(5,150,105,0.06)_75%,transparent_100%)]" />
         {/* grain */}
         <div
-          className="absolute inset-0 opacity-[0.04] mix-blend-overlay"
+          className="absolute inset-0 opacity-[0.05] mix-blend-overlay"
           style={{
             backgroundImage:
               "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
