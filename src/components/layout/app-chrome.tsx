@@ -1,31 +1,41 @@
 "use client";
 
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Toaster } from "@/components/ui/toaster";
+import { AnimatedBackground } from "@/components/layout/animated-background";
+import { useApp } from "@/components/providers/app-provider";
 
-/** Hides the global Navbar + Footer on bare routes (login, etc.). */
+/** Hides the global Navbar + Footer on bare routes (login) and applies the theme accent globally. */
 export function AppChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { playerSettings } = useApp();
   const bare = Boolean(pathname && (pathname.startsWith("/login") || pathname.startsWith("/auth")));
 
-  if (bare) {
-    return (
-      <>
-        <main className="min-h-screen">{children}</main>
-        <Toaster />
-      </>
-    );
-  }
+  // Apply the accent color as a global CSS variable so every component can use it.
+  useEffect(() => {
+    const hex = `#${playerSettings.accent || "10b981"}`;
+    document.documentElement.style.setProperty("--nova-accent", `${hex}40`); // 25% opacity for blobs
+    document.documentElement.style.setProperty("--color-accent", hex);
+    document.documentElement.style.setProperty("--color-accent-hover", `${hex}cc`);
+  }, [playerSettings.accent]);
 
   return (
     <>
-      <Navbar />
-      <main className="min-h-screen">{children}</main>
-      <Footer />
-      {/* spacer so content clears the mobile slide-over affordance */}
-      <div aria-hidden className="h-6 md:hidden" />
+      <AnimatedBackground />
+
+      {bare ? (
+        <main className="relative z-0 min-h-screen">{children}</main>
+      ) : (
+        <>
+          <Navbar />
+          <main className="relative z-0 min-h-screen">{children}</main>
+          <Footer />
+          <div aria-hidden className="h-6 md:hidden" />
+        </>
+      )}
       <Toaster />
     </>
   );

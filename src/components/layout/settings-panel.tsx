@@ -28,11 +28,11 @@ interface SettingsPanelProps {
 
 const LANGS = ["English", "Arabic", "Turkish", "Spanish", "French", "German", "Japanese"];
 const ACCENTS = [
-  { v: "E50914", l: "Crimson" },
-  { v: "8b5cf6", l: "Violet" },
-  { v: "3b82f6", l: "Ocean" },
-  { v: "22c55e", l: "Emerald" },
-  { v: "f59e0b", l: "Amber" },
+  { v: "10b981", l: "Emerald" },
+  { v: "3b82f6", l: "Blue" },
+  { v: "8b5cf6", l: "Purple" },
+  { v: "ef4444", l: "Red" },
+  { v: "f59e0b", l: "Orange" },
 ];
 
 export function SettingsPanel({ open, onClose }: SettingsPanelProps) {

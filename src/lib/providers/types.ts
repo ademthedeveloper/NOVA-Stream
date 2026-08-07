@@ -29,7 +29,7 @@ export const DEFAULT_PLAYER_SETTINGS: PlayerSettings = {
   sub: "English",
   quality: "auto",
   server: "auto",
-  accent: "E50914",
+  accent: "10b981",
   autoplay: true,
   autoNext: true,
   rememberPlayback: true,

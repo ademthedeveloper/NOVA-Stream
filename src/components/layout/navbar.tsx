@@ -12,6 +12,10 @@ import {
   Command,
   LogOut,
   Menu,
+  Home,
+  Film,
+  Tv,
+  Bookmark,
 } from "lucide-react";
 import { NAV_LINKS } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -194,8 +198,50 @@ export function Navbar() {
         </nav>
       </header>
 
-      {/* ---------------- Mobile slide-over side menu (no bottom nav) ---------------- */}
+      {/* ---------------- Mobile slide-over side menu ---------------- */}
       <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+
+      {/* ---------------- Mobile bottom navigation (floating glass pill) ---------------- */}
+      <nav
+        className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 md:hidden"
+        aria-label="Mobile navigation"
+      >
+        <div className="flex items-center gap-5 rounded-full border border-white/10 bg-black/60 px-6 py-3 backdrop-blur-xl">
+          {[
+            { href: "/", icon: Home },
+            { href: "/movies", icon: Film },
+            { href: "/tv", icon: Tv },
+            { href: "/watchlist", icon: Bookmark },
+          ].map(({ href, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                "flex h-6 w-6 items-center justify-center transition-colors",
+                isActive(href) ? "text-accent" : "text-white/60"
+              )}
+            >
+              <Icon className="h-[22px] w-[22px]" strokeWidth={isActive(href) ? 2.5 : 2} />
+            </Link>
+          ))}
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            className="text-white/60 transition-colors hover:text-white"
+            aria-label="Search"
+          >
+            <Search className="h-[22px] w-[22px]" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            className="text-white/60 transition-colors hover:text-white"
+            aria-label="Settings"
+          >
+            <Settings className="h-[22px] w-[22px]" />
+          </button>
+        </div>
+      </nav>
 
       <SearchOverlay open={commandOpen} onClose={() => setCommandOpen(false)} />
       <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
