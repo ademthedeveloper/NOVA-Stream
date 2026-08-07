@@ -25,9 +25,11 @@ interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (email: string, password: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
-  signInWithOAuth: (provider: "google" | "discord") => Promise<void>;
+  signInWithOAuth: (provider: OAuthProvider) => Promise<void>;
   resetPassword: (email: string) => Promise<AuthResult>;
 }
+
+export type OAuthProvider = "google" | "discord" | "apple" | "github";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -78,7 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [supabase]);
 
   const signInWithOAuth = useCallback(
-    async (provider: "google" | "discord") => {
+    async (provider: OAuthProvider) => {
       if (!supabase) return;
       await supabase.auth.signInWithOAuth({
         provider,

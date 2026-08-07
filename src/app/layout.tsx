@@ -6,9 +6,7 @@ import "./globals.css";
 import { SITE } from "@/lib/site";
 import { AppProvider } from "@/components/providers/app-provider";
 import { AuthProvider } from "@/components/providers/auth-provider";
-import { Navbar } from "@/components/layout/navbar";
-import { Footer } from "@/components/layout/footer";
-import { Toaster } from "@/components/ui/toaster";
+import { AppChrome } from "@/components/layout/app-chrome";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -86,12 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <AuthProvider>
           <AppProvider>
-            <Navbar />
-            <main className="min-h-screen">{children}</main>
-            <Footer />
-            {/* spacer so content clears the mobile floating bottom nav */}
-            <div aria-hidden className="h-20 md:hidden" />
-            <Toaster />
+            <AppChrome>{children}</AppChrome>
           </AppProvider>
         </AuthProvider>
       </body>
