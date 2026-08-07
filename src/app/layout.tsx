@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { SITE } from "@/lib/site";
 import { AppProvider } from "@/components/providers/app-provider";
@@ -87,6 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <AppChrome>{children}</AppChrome>
           </AppProvider>
         </AuthProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
