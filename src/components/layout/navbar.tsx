@@ -42,6 +42,7 @@ export function Navbar() {
   const pathname = usePathname();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsDropdown, setSettingsDropdown] = useState(false);
+  const [mobileSettingsOpen, setMobileSettingsOpen] = useState(false);
 
   const { commandOpen, setCommandOpen } = useApp();
   const { user, signOut } = useAuth();
@@ -201,10 +202,10 @@ export function Navbar() {
             <Search className="h-[26px] w-[26px]" />
           </button>
 
-          {/* Settings */}
+          {/* Settings — opens mobile menu with 4 options */}
           <button
             type="button"
-            onClick={() => setSettingsOpen(true)}
+            onClick={() => setMobileSettingsOpen(true)}
             aria-label="Settings"
             className="flex h-12 w-12 items-center justify-center rounded-xl text-white/55 transition-all active:scale-90 hover:text-white"
           >
@@ -212,6 +213,99 @@ export function Navbar() {
           </button>
         </div>
       </nav>
+
+      {/* ============ MOBILE: Settings sheet (4 options) ============ */}
+      <AnimatePresence>
+        {mobileSettingsOpen && (
+          <>
+            <motion.button
+              type="button"
+              tabIndex={-1}
+              aria-label="Close settings"
+              onClick={() => setMobileSettingsOpen(false)}
+              className="fixed inset-0 z-[80] bg-black/70 backdrop-blur-md md:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            />
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", stiffness: 320, damping: 34 }}
+              className="fixed inset-x-0 bottom-0 z-[81] rounded-t-3xl border-t border-white/[0.08] bg-[#0a0a0a]/95 p-5 shadow-2xl backdrop-blur-2xl md:hidden"
+              style={{ paddingBottom: "max(env(safe-area-inset-bottom), 24px)" }}
+            >
+              <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-white/20" />
+              <h3 className="mb-4 px-1 text-xs font-bold uppercase tracking-[0.15em] text-white/30">Menu</h3>
+              <div className="space-y-1.5">
+                {user ? (
+                  <Link
+                    href="/watchlist"
+                    onClick={() => setMobileSettingsOpen(false)}
+                    className="flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4"
+                  >
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-lg font-bold text-white">
+                      {(user.email ?? "?").charAt(0).toUpperCase()}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-base font-bold text-white">{user.email}</p>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.preventDefault(); signOut(); setMobileSettingsOpen(false); }}
+                        className="text-xs text-white/40 hover:text-white"
+                      >
+                        Sign out
+                      </button>
+                    </div>
+                  </Link>
+                ) : (
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileSettingsOpen(false)}
+                    className="flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 active:scale-[0.98]"
+                  >
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent/15 text-accent">
+                      <LogIn className="h-6 w-6" />
+                    </span>
+                    <span className="text-base font-bold text-white">Login</span>
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => { setMobileSettingsOpen(false); setSettingsOpen(true); }}
+                  className="flex w-full items-center gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 active:scale-[0.98]"
+                >
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/[0.06] text-white/80">
+                    <SettingsIcon className="h-6 w-6" />
+                  </span>
+                  <span className="text-base font-bold text-white">Settings</span>
+                </button>
+                <Link
+                  href="/watchlist"
+                  onClick={() => setMobileSettingsOpen(false)}
+                  className="flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 active:scale-[0.98]"
+                >
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/[0.06] text-white/80">
+                    <History className="h-6 w-6" />
+                  </span>
+                  <span className="text-base font-bold text-white">Watch History</span>
+                </Link>
+                <Link
+                  href="/shorts"
+                  onClick={() => setMobileSettingsOpen(false)}
+                  className="flex items-center gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 active:scale-[0.98]"
+                >
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/[0.06] text-white/80">
+                    <Clapperboard className="h-6 w-6" />
+                  </span>
+                  <span className="text-base font-bold text-white">Shorts</span>
+                </Link>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
 
       <SearchOverlay open={commandOpen} onClose={() => setCommandOpen(false)} />
       <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />

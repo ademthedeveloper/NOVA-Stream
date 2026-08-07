@@ -85,12 +85,6 @@ export function StreamingBar({ services, counts }: StreamingBarProps) {
                 </span>
               )}
             </span>
-            <span className={cn("relative max-w-[100px] truncate text-xs font-semibold", isActive ? "text-white" : "text-white/60")}>
-              {s.name}
-            </span>
-            {count != null && (
-              <span className="relative text-[9px] text-white/35">{count.toLocaleString()}</span>
-            )}
             {isActive && (
               <motion.span
                 layoutId="provider-active"

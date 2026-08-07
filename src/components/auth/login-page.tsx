@@ -62,7 +62,7 @@ const SOCIALS: { id: OAuthProvider; label: string; logo: React.ReactNode; classN
   },
 ];
 
-export function LoginPage() {
+export function LoginPage({ backdrop }: { backdrop?: string }) {
   const router = useRouter();
   const { user, signIn, signUp, resetPassword, signInWithOAuth } = useAuth();
 
@@ -117,29 +117,25 @@ export function LoginPage() {
 
   return (
     <main className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#070707] px-4 py-10">
-      {/* ---------------- Cinematic dark-green + black gradient background ---------------- */}
+      {/* ---------------- Cinematic movie poster background ---------------- */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
-        {/* base gradient: deep black → charcoal → dark green */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#0c2818_0%,#0a140d_35%,#060907_70%,#000_100%)]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/90" />
-        {/* layered green glows */}
-        <motion.div
-          animate={{ x: [0, 50, 0], y: [0, -40, 0], opacity: [0.5, 0.8, 0.5] }}
-          transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -left-20 top-[8%] h-[28rem] w-[28rem] rounded-full bg-emerald-600/25 blur-[120px]"
-        />
-        <motion.div
-          animate={{ x: [0, -60, 0], y: [0, 50, 0], opacity: [0.4, 0.7, 0.4] }}
-          transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-[-10%] right-[-5%] h-[32rem] w-[32rem] rounded-full bg-green-700/20 blur-[140px]"
-        />
-        <motion.div
-          animate={{ opacity: [0.15, 0.35, 0.15] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 rounded-full bg-emerald-400/15 blur-[100px]"
-        />
-        {/* subtle conic sheen */}
-        <div className="absolute inset-0 opacity-30 bg-[conic-gradient(from_180deg_at_50%_50%,transparent_0%,rgba(16,185,129,0.08)_25%,transparent_50%,rgba(5,150,105,0.06)_75%,transparent_100%)]" />
+        {backdrop ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <motion.img
+            initial={{ scale: 1.1, opacity: 0 }}
+            animate={{ scale: 1.15, opacity: 1 }}
+            transition={{ duration: 2, ease: "easeOut" }}
+            src={backdrop}
+            alt=""
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="h-full w-full bg-gradient-to-br from-[#0c0c0c] via-[#0a0a0a] to-[#111]" />
+        )}
+        {/* Dark overlays for readability over the poster */}
+        <div className="absolute inset-0 bg-black/70" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-black/90" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
         {/* grain */}
         <div
           className="absolute inset-0 opacity-[0.05] mix-blend-overlay"

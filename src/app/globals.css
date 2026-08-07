@@ -144,11 +144,40 @@
   }
 }
 
+@keyframes liquid-shift {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 100%; }
+  100% { background-position: 0% 0%; }
+}
+
+@keyframes glow-drift {
+  0% { --glow-x: 25%; --glow-y: 30%; }
+  33% { --glow-x: 70%; --glow-y: 25%; }
+  66% { --glow-x: 50%; --glow-y: 70%; }
+  100% { --glow-x: 30%; --glow-y: 40%; }
+}
+
+@property --glow-x {
+  syntax: "<percentage>";
+  initial-value: 30%;
+  inherits: false;
+}
+
+@property --glow-y {
+  syntax: "<percentage>";
+  initial-value: 30%;
+  inherits: false;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ribbon-layer,
   .glow-orb,
   .ambient-streak,
   .ambient-bubble {
+    animation: none !important;
+  }
+  div[class*="liquid"],
+  div[class*="glow"] {
     animation: none !important;
   }
 }

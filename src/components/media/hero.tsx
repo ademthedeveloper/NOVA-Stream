@@ -24,10 +24,8 @@ export function Hero({ movies, genreMap = {}, logos = {} }: HeroProps) {
   const { toggleWatchlist, isInWatchlist } = useApp();
   const { scrollY } = useScroll();
 
-  const bgY = useTransform(scrollY, [0, 700], [0, 140]);
-  const bgScale = useTransform(scrollY, [0, 700], [1.05, 1.2]);
-  const contentY = useTransform(scrollY, [0, 500], [0, 80]);
-  const contentOpacity = useTransform(scrollY, [0, 380], [1, 0]);
+  const bgY = useTransform(scrollY, [0, 700], [0, 100]);
+  const bgScale = useTransform(scrollY, [0, 700], [1.05, 1.15]);
 
   useEffect(() => {
     if (paused || movies.length <= 1) return;
@@ -86,10 +84,7 @@ export function Hero({ movies, genreMap = {}, logos = {} }: HeroProps) {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.55)_100%)]" />
 
       {/* Content */}
-      <motion.div
-        style={{ y: contentY, opacity: contentOpacity }}
-        className="absolute inset-x-0 bottom-0 px-4 pb-20 sm:px-6 lg:px-12"
-      >
+      <div className="absolute inset-x-0 bottom-0 px-4 pb-20 sm:px-6 lg:px-12">
         <div className="max-w-2xl">
           <AnimatePresence mode="wait">
             <motion.div
@@ -154,7 +149,7 @@ export function Hero({ movies, genreMap = {}, logos = {} }: HeroProps) {
                 {movie.overview}
               </p>
 
-              {/* Buttons */}
+              {/* Buttons: Play + joined Info/+ pill */}
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href={`/watch/${type}/${movie.id}`}
@@ -163,38 +158,43 @@ export function Hero({ movies, genreMap = {}, logos = {} }: HeroProps) {
                   <Play className="h-5 w-5 fill-black transition-transform group-hover:scale-110" />
                   Play
                 </Link>
-                <Link
-                  href={`/${type}/${movie.id}`}
-                  className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-md transition-all duration-300 hover:scale-105 hover:bg-white/20"
-                >
-                  <Info className="h-5 w-5" /> More Info
-                </Link>
-                <button
-                  type="button"
-                  onClick={() =>
-                    toggleWatchlist({
-                      id: movie.id,
-                      type,
-                      title,
-                      poster_path: movie.poster_path,
-                      backdrop_path: movie.backdrop_path,
-                      vote_average: movie.vote_average,
-                      release_date: movie.release_date ?? movie.first_air_date,
-                    })
-                  }
-                  className={cn(
-                    "flex h-12 w-12 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-300 hover:scale-110",
-                    saved ? "border-accent bg-accent text-white" : "border-white/20 bg-white/10 text-white hover:bg-white/20"
-                  )}
-                  aria-label="Add to list"
-                >
-                  {saved ? <Check className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
-                </button>
+                {/* Joined info + watchlist pill with divider */}
+                <div className="flex items-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md">
+                  <Link
+                    href={`/${type}/${movie.id}`}
+                    className="flex h-12 w-12 items-center justify-center rounded-l-full text-white transition-colors hover:bg-white/10"
+                    aria-label="More info"
+                  >
+                    <Info className="h-5 w-5" />
+                  </Link>
+                  <span className="h-7 w-px bg-white/20" />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      toggleWatchlist({
+                        id: movie.id,
+                        type,
+                        title,
+                        poster_path: movie.poster_path,
+                        backdrop_path: movie.backdrop_path,
+                        vote_average: movie.vote_average,
+                        release_date: movie.release_date ?? movie.first_air_date,
+                      })
+                    }
+                    className={cn(
+                      "flex h-12 w-12 items-center justify-center rounded-r-full transition-all duration-300 hover:bg-white/10",
+                      saved ? "text-accent" : "text-white"
+                    )}
+                    aria-label="Add to list"
+                  >
+                    {saved ? <Check className="h-5 w-5" /> : <Plus className="h-5 w-5" />}
+                  </button>
+                </div>
               </div>
             </motion.div>
           </AnimatePresence>
         </div>
-      </motion.div>
+      </div>
 
       {/* Carousel indicators (bottom-right) */}
       {movies.length > 1 && (
