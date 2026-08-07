@@ -157,6 +157,24 @@ export const getSeasonDetails = (id: number, season: number) =>
 export const getLogos = (type: "movie" | "tv", id: number) =>
   tmdb<{ logos: { file_path: string; iso_639_1: string | null }[] }>(`/${type}/${id}/images`);
 
+/** Fetch person details + combined credits (filmography) for the cast page. */
+export function getPersonDetails(id: number) {
+  return tmdb<{
+    id: number;
+    name: string;
+    biography: string;
+    birthday: string | null;
+    deathday: string | null;
+    place_of_birth: string | null;
+    profile_path: string | null;
+    known_for_department: string;
+    combined_credits: {
+      cast: (Media & { character?: string })[];
+      crew: Media[];
+    };
+  }>(`/person/${id}`, { append_to_response: "combined_credits" });
+}
+
 /* ----------------------------- Search ----------------------------- */
 
 export const searchMulti = (query: string, page = 1) =>

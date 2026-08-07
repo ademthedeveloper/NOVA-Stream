@@ -56,36 +56,36 @@ export function StreamingBar({ services, counts }: StreamingBarProps) {
             type="button"
             onClick={() => select(s.slug)}
             className={cn(
-              "group relative flex h-[68px] shrink-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl border px-4 backdrop-blur-xl transition-all duration-300",
+              "group relative flex h-[96px] w-[110px] shrink-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border px-3 backdrop-blur-xl transition-all duration-300",
               isActive
                 ? "border-white/30 bg-white/10 shadow-[0_10px_30px_-10px_rgba(255,255,255,0.3)]"
-                : "border-white/[0.08] bg-white/[0.04] hover:-translate-y-0.5 hover:border-white/20"
+                : "border-white/[0.08] bg-white/[0.04] hover:-translate-y-1 hover:border-white/20"
             )}
             style={isActive ? { boxShadow: `0 10px 30px -10px ${s.color}66` } : undefined}
           >
             {/* brand glow */}
             <span
-              className="pointer-events-none absolute -bottom-6 left-1/2 h-12 w-16 -translate-x-1/2 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-40"
+              className="pointer-events-none absolute -bottom-8 left-1/2 h-16 w-20 -translate-x-1/2 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-50"
               style={{ backgroundColor: s.color }}
             />
-            <span className="relative flex h-7 items-center justify-center">
+            <span className="relative flex h-12 w-12 items-center justify-center">
               {s.logoPath ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={imageUrl(s.logoPath, "w92")}
+                  src={imageUrl(s.logoPath, "w154")}
                   alt={s.name}
-                  className="h-7 w-7 rounded-lg object-cover ring-1 ring-white/10"
+                  className="h-12 w-12 rounded-xl object-cover ring-1 ring-white/10"
                 />
               ) : (
                 <span
-                  className="flex h-7 w-7 items-center justify-center rounded-lg text-xs font-black text-black"
+                  className="flex h-12 w-12 items-center justify-center rounded-xl text-lg font-black text-black"
                   style={{ backgroundColor: s.color === "#FFFFFF" ? "#e5e5e5" : s.color }}
                 >
                   {s.emoji || s.name.charAt(0)}
                 </span>
               )}
             </span>
-            <span className={cn("relative max-w-[92px] truncate text-[11px] font-semibold", isActive ? "text-white" : "text-white/60")}>
+            <span className={cn("relative max-w-[100px] truncate text-xs font-semibold", isActive ? "text-white" : "text-white/60")}>
               {s.name}
             </span>
             {count != null && (
