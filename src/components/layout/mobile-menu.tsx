@@ -56,7 +56,7 @@ const MAIN = [
 
 const MORE = [
   { label: "Discover", href: "/discover", icon: Compass },
-  { label: "Shorts", href: "/discover", icon: Clapperboard },
+  { label: "Shorts", href: "/shorts", icon: Clapperboard },
   { label: "Calendar", href: "/discover", icon: CalendarDays },
   { label: "Genres", href: "/genres", icon: LayoutGrid },
   { label: "Roadmap", href: "/about", icon: Map },

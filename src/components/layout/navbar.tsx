@@ -79,16 +79,20 @@ export function Navbar() {
             >
               <Menu className="h-6 w-6" />
             </button>
-            <Logo compact />
-            {/* Center links (desktop) */}
-            <ul className="ml-4 hidden items-center gap-0.5 md:flex">
+            <Logo />
+          </div>
+
+          {/* Right actions: Nav Pill + Search + Settings */}
+          <div className="relative flex items-center gap-2">
+            {/* Desktop Nav Pill Menu (top-right) */}
+            <ul className="hidden items-center gap-0.5 rounded-full border border-white/10 bg-black/40 p-1 backdrop-blur-md md:flex">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
                     className={cn(
-                      "relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300",
-                      isActive(link.href) ? "text-black" : "text-white/70 hover:text-white"
+                      "relative rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-300",
+                      isActive(link.href) ? "text-black" : "text-white/80 hover:bg-white/10 hover:text-white"
                     )}
                   >
                     {isActive(link.href) && (
@@ -103,10 +107,7 @@ export function Navbar() {
                 </li>
               ))}
             </ul>
-          </div>
 
-          {/* Right actions — all 48x48 touch targets */}
-          <div className="relative flex items-center gap-0.5">
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
@@ -127,7 +128,7 @@ export function Navbar() {
               <NotificationsPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
             </div>
 
-            <IconButton label="Settings" onClick={() => setSettingsOpen(true)} className="hidden sm:flex">
+            <IconButton label="Settings" onClick={() => setSettingsOpen(true)}>
               <Settings className="h-[22px] w-[22px]" />
             </IconButton>
 
