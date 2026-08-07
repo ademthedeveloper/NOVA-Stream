@@ -49,49 +49,39 @@ export function StreamingBar({ services, counts }: StreamingBarProps) {
 
       {services.map((s) => {
         const isActive = active === s.slug;
-        const count = counts?.[s.id];
         return (
           <button
             key={s.id}
             type="button"
             onClick={() => select(s.slug)}
-            className={cn(
-              "group relative flex h-[96px] w-[110px] shrink-0 flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border px-3 backdrop-blur-xl transition-all duration-300",
-              isActive
-                ? "border-white/30 bg-white/10 shadow-[0_10px_30px_-10px_rgba(255,255,255,0.3)]"
-                : "border-white/[0.08] bg-white/[0.04] hover:-translate-y-1 hover:border-white/20"
-            )}
-            style={isActive ? { boxShadow: `0 10px 30px -10px ${s.color}66` } : undefined}
+            className="group relative flex h-[80px] w-[80px] shrink-0 items-center justify-center transition-all duration-300"
           >
-            {/* brand glow */}
+            {/* Subtle glow on hover/active — no frame, no card */}
             <span
-              className="pointer-events-none absolute -bottom-8 left-1/2 h-16 w-20 -translate-x-1/2 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-50"
+              className={cn(
+                "pointer-events-none absolute inset-0 rounded-full blur-2xl transition-opacity duration-500",
+                isActive ? "opacity-40" : "opacity-0 group-hover:opacity-25"
+              )}
               style={{ backgroundColor: s.color }}
             />
-            <span className="relative flex h-12 w-12 items-center justify-center">
-              {s.logoPath ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={imageUrl(s.logoPath, "w154")}
-                  alt={s.name}
-                  className="h-12 w-12 rounded-xl object-cover ring-1 ring-white/10"
-                />
-              ) : (
-                <span
-                  className="flex h-12 w-12 items-center justify-center rounded-xl text-lg font-black text-black"
-                  style={{ backgroundColor: s.color === "#FFFFFF" ? "#e5e5e5" : s.color }}
-                >
-                  {s.emoji || s.name.charAt(0)}
-                </span>
-              )}
-            </span>
-            {isActive && (
-              <motion.span
-                layoutId="provider-active"
-                className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-white text-black"
+            {s.logoPath ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={imageUrl(s.logoPath, "w154")}
+                alt={s.name}
+                className="relative h-[56px] w-[56px] rounded-full object-cover transition-transform duration-300 group-hover:scale-110"
+              />
+            ) : (
+              <span
+                className="relative flex h-[56px] w-[56px] items-center justify-center rounded-full text-lg font-black text-black transition-transform duration-300 group-hover:scale-110"
+                style={{ backgroundColor: s.color === "#FFFFFF" ? "#e5e5e5" : s.color }}
               >
-                <Check className="h-2.5 w-2.5" />
-              </motion.span>
+                {s.emoji || s.name.charAt(0)}
+              </span>
+            )}
+            {/* Active indicator — a ring glow, not a frame */}
+            {isActive && (
+              <span className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-white/40" />
             )}
           </button>
         );

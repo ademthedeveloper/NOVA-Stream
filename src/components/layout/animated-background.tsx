@@ -1,65 +1,72 @@
 "use client";
 
 /**
- * Liquid glass moving gradient background.
- * Smooth, flowing gradient that shifts like liquid glass — no particles.
- * Theme-reactive via --nova-accent.
+ * Metallic liquid glass background — strong, visible moving gradient
+ * with metallic noise texture. Theme-reactive via --nova-accent but
+ * the gradient is always visible.
  */
 export function AnimatedBackground() {
   return (
-    <div className="fixed inset-0 -z-10 overflow-hidden bg-[#060608] pointer-events-none" aria-hidden>
-      {/* Base dark gradient */}
-      <div className="absolute inset-0 bg-[linear-gradient(135deg,#080a0e_0%,#0a0d12_50%,#060709_100%)]" />
+    <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden>
+      {/* Base dark */}
+      <div className="absolute inset-0 bg-[#060708]" />
 
-      {/* Liquid glass moving gradient layer 1 */}
+      {/* Strong metallic moving gradient layer 1 */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(135deg, transparent 0%, var(--nova-accent,rgba(16,185,129,0.06)) 25%, transparent 50%, rgba(100,116,139,0.04) 75%, transparent 100%)",
+            "linear-gradient(135deg, var(--nova-accent,rgba(16,185,129,0.12)) 0%, rgba(71,85,105,0.06) 30%, var(--nova-accent,rgba(16,185,129,0.08)) 50%, rgba(100,116,139,0.05) 70%, transparent 100%)",
           backgroundSize: "300% 300%",
-          animation: "liquid-shift 20s ease-in-out infinite",
+          animation: "liquid-shift 18s ease-in-out infinite",
         }}
       />
 
-      {/* Liquid glass moving gradient layer 2 (opposite direction) */}
+      {/* Metallic sheen layer 2 — chrome reflection */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(45deg, transparent 20%, var(--nova-accent,rgba(16,185,129,0.04)) 40%, rgba(255,255,255,0.02) 55%, transparent 80%)",
-          backgroundSize: "300% 300%",
-          animation: "liquid-shift 28s ease-in-out infinite reverse",
+            "linear-gradient(45deg, rgba(255,255,255,0.04) 0%, transparent 25%, var(--nova-accent,rgba(16,185,129,0.06)) 40%, rgba(255,255,255,0.03) 55%, transparent 75%, rgba(148,163,184,0.04) 90%)",
+          backgroundSize: "350% 350%",
+          animation: "liquid-shift 24s ease-in-out infinite reverse",
+          mixBlendMode: "overlay",
         }}
       />
 
-      {/* Liquid glass moving gradient layer 3 (vertical) */}
+      {/* Strong glow that drifts */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(180deg, transparent 10%, var(--nova-accent,rgba(16,185,129,0.03)) 40%, transparent 70%, rgba(71,85,105,0.03) 90%)",
-          backgroundSize: "200% 200%",
-          animation: "liquid-shift 35s ease-in-out infinite",
+            "radial-gradient(ellipse 55% 45% at 30% 25%, var(--nova-accent,rgba(16,185,129,0.15)), transparent 60%)",
+          animation: "glow-drift 28s ease-in-out infinite alternate",
         }}
       />
-
-      {/* Large soft glow that shifts position */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 60% 50% at var(--glow-x,30%) var(--glow-y,30%), var(--nova-accent,rgba(16,185,129,0.08)), transparent 65%)",
-          animation: "glow-drift 30s ease-in-out infinite alternate",
+            "radial-gradient(ellipse 45% 40% at 75% 75%, rgba(100,116,139,0.08), transparent 60%)",
+          animation: "glow-drift 32s ease-in-out infinite alternate-reverse",
         }}
       />
 
-      {/* Subtle grain */}
+      {/* Metallic noise — much stronger for that liquid metal texture */}
       <div
-        className="absolute inset-0 opacity-[0.02] mix-blend-overlay"
+        className="absolute inset-0 opacity-[0.06] mix-blend-overlay"
         style={{
           backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+        }}
+      />
+
+      {/* Secondary metallic scratches/specks */}
+      <div
+        className="absolute inset-0 opacity-[0.03] mix-blend-screen"
+        style={{
+          backgroundImage:
+            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n2)'/%3E%3C/svg%3E\")",
         }}
       />
     </div>
