@@ -13,6 +13,16 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { playerSettings } = useApp();
   const bare = Boolean(pathname && (pathname.startsWith("/login") || pathname.startsWith("/auth")));
+  // Only show the animated background on content-browsing pages.
+  const showBg = Boolean(
+    pathname &&
+    (pathname.startsWith("/movies") ||
+      pathname.startsWith("/tv") ||
+      pathname.startsWith("/watchlist") ||
+      pathname.startsWith("/search") ||
+      pathname.startsWith("/discover") ||
+      pathname.startsWith("/anime"))
+  );
 
   // Apply the accent color as a global CSS variable so every component can use it.
   useEffect(() => {
@@ -24,7 +34,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <AnimatedBackground />
+      {showBg && <AnimatedBackground />}
 
       {bare ? (
         <main className="relative z-0 min-h-screen">{children}</main>
