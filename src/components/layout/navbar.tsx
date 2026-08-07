@@ -5,17 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Home,
-  Film,
-  Tv,
-  Compass,
-  Bookmark,
   Search,
   Settings,
   Bell,
   User,
   Command,
   LogOut,
+  Menu,
 } from "lucide-react";
 import { NAV_LINKS } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -23,17 +19,9 @@ import { Logo } from "@/components/brand/logo";
 import { SearchOverlay } from "@/components/search/search-overlay";
 import { NotificationsPanel } from "@/components/layout/notifications-panel";
 import { SettingsPanel } from "@/components/layout/settings-panel";
+import { MobileMenu } from "@/components/layout/mobile-menu";
 import { useApp } from "@/components/providers/app-provider";
 import { useAuth } from "@/components/providers/auth-provider";
-
-// Icons for the mobile bottom navigation.
-const BOTTOM = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/movies", label: "Movies", icon: Film },
-  { href: "/tv", label: "TV", icon: Tv },
-  { href: "/discover", label: "Discover", icon: Compass },
-  { href: "/watchlist", label: "List", icon: Bookmark },
-];
 
 export function Navbar() {
   const pathname = usePathname();
@@ -41,6 +29,7 @@ export function Navbar() {
   const { commandOpen, setCommandOpen } = useApp();
   const { user, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -77,6 +66,15 @@ export function Navbar() {
           )}
         >
           <div className="relative flex items-center gap-1 pl-1">
+            {/* Mobile hamburger */}
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              className="flex h-12 w-12 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 active:scale-90 md:hidden"
+            >
+              <Menu className="h-6 w-6" />
+            </button>
             <Logo compact />
             {/* Center links (desktop) */}
             <ul className="ml-4 hidden items-center gap-0.5 md:flex">
@@ -118,7 +116,7 @@ export function Navbar() {
               </kbd>
             </button>
 
-            <div className="relative">
+            <div className="relative hidden sm:block">
               <IconButton label="Notifications" onClick={() => setNotifOpen((v) => !v)} badge>
                 <Bell className="h-[22px] w-[22px]" />
               </IconButton>
@@ -129,12 +127,12 @@ export function Navbar() {
               <Settings className="h-[22px] w-[22px]" />
             </IconButton>
 
-            {/* Account */}
+            {/* Account (desktop only — mobile uses the side menu) */}
             {user ? (
-              <div className="relative">
+              <div className="relative hidden md:block">
                 <button
                   type="button"
-                  onClick={() => setMenuOpen((v) => !v)}
+                  onClick={() => setAccountOpen((v) => !v)}
                   aria-label="Account"
                   className="ml-1 flex h-12 items-center gap-2 rounded-full bg-white/10 pr-3 transition-colors hover:bg-white/20"
                 >
@@ -146,9 +144,9 @@ export function Navbar() {
                   </span>
                 </button>
                 <AnimatePresence>
-                  {menuOpen && (
+                  {accountOpen && (
                     <>
-                      <button type="button" aria-label="Close menu" tabIndex={-1} onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 cursor-default" />
+                      <button type="button" aria-label="Close menu" tabIndex={-1} onClick={() => setAccountOpen(false)} className="fixed inset-0 z-40 cursor-default" />
                       <motion.div
                         initial={{ opacity: 0, y: -8, scale: 0.96 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -165,14 +163,14 @@ export function Navbar() {
                         <hr className="my-1 border-white/[0.06]" />
                         <button
                           type="button"
-                          onClick={() => { setMenuOpen(false); setSettingsOpen(true); }}
+                          onClick={() => { setAccountOpen(false); setSettingsOpen(true); }}
                           className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
                         >
                           <Settings className="h-4 w-4" /> Settings
                         </button>
                         <button
                           type="button"
-                          onClick={() => { setMenuOpen(false); signOut(); }}
+                          onClick={() => { setAccountOpen(false); signOut(); }}
                           className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
                         >
                           <LogOut className="h-4 w-4" /> Sign out
@@ -186,63 +184,18 @@ export function Navbar() {
               <Link
                 href="/login"
                 aria-label="Sign in"
-                className="ml-1 flex h-12 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-black transition-transform hover:scale-105"
+                className="ml-1 hidden h-12 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-black transition-transform hover:scale-105 sm:flex"
               >
                 <User className="h-[18px] w-[18px]" />
-                <span className="hidden sm:inline">Sign In</span>
+                <span className="hidden lg:inline">Sign In</span>
               </Link>
             )}
           </div>
         </nav>
       </header>
 
-      {/* ---------------- Mobile floating bottom navigation (redesigned) ---------------- */}
-      <nav
-        className="fixed inset-x-0 bottom-0 z-50 flex justify-center pb-[max(env(safe-area-inset-bottom),10px)] md:hidden"
-        aria-label="Primary"
-      >
-        <div className="flex items-center justify-between gap-1 rounded-[26px] border border-white/[0.08] bg-[#0b0b0b]/85 px-3 shadow-[0_18px_50px_-10px_rgba(0,0,0,0.85)] backdrop-blur-2xl">
-          {BOTTOM.map(({ href, label, icon: Icon }) => {
-            const active = isActive(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className="group relative flex h-[76px] w-[60px] flex-col items-center justify-center gap-1.5"
-              >
-                {/* active glow */}
-                {active && (
-                  <motion.span
-                    layoutId="bottom-pill"
-                    className="absolute inset-y-2 inset-x-1.5 -z-10 rounded-2xl bg-white/10"
-                    style={{ boxShadow: "0 0 28px -6px rgba(255,255,255,0.25)" }}
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
-                <motion.span
-                  whileTap={{ scale: 0.82 }}
-                  className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-xl transition-colors",
-                    active ? "text-accent" : "text-white/55 group-active:scale-90"
-                  )}
-                >
-                  <Icon className="h-[26px] w-[26px]" strokeWidth={active ? 2.5 : 2} />
-                </motion.span>
-                <span
-                  className={cn(
-                    "text-[10px] font-semibold transition-colors",
-                    active ? "text-white" : "text-white/45"
-                  )}
-                >
-                  {label}
-                </span>
-                {active && <span className="absolute -bottom-0.5 h-1 w-1 rounded-full bg-accent" />}
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+      {/* ---------------- Mobile slide-over side menu (no bottom nav) ---------------- */}
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       <SearchOverlay open={commandOpen} onClose={() => setCommandOpen(false)} />
       <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
