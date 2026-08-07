@@ -7,6 +7,7 @@ import { SITE } from "@/lib/site";
 import { AppProvider } from "@/components/providers/app-provider";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { AppChrome } from "@/components/layout/app-chrome";
+import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -87,6 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <AppChrome>{children}</AppChrome>
           </AppProvider>
         </AuthProvider>
+        <Analytics />
       </body>
     </html>
   );
